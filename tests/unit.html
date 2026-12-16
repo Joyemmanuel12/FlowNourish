@@ -220,6 +220,13 @@ group('backup validation', () => {
   ok('rejects bad period dates', !validBackup({ profile: {}, days: {}, periods: [{ start: 'soon' }] }));
 });
 
+group('data migration', () => {
+  const s = hydrate({ profile: {}, days: { '2026-01-01': { sym: null, foods: 'oops', remedies: 'x' } }, periods: [{ start: 'bad' }, { start: '2026-01-01', end: null }] });
+  ok('fixes broken day fields', Array.isArray(s.days['2026-01-01'].foods) && Array.isArray(s.days['2026-01-01'].remedies));
+  ok('drops broken periods', s.periods.length === 1);
+  ok('sets the data version', s.version === 2);
+});
+
 ok('no runtime errors', __errors.length === 0, __errors);
 document.getElementById('out').textContent = `RESULT ${pass} passed, ${fail} failed\n` + results.join('\n');
 }

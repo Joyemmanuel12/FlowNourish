@@ -44,6 +44,18 @@ function hydrate(obj) {
   s.profile = Object.assign(defaultState().profile, s.profile || {});
   s.profile.reminders = Object.assign({ enabled: false, time: '20:00' }, s.profile.reminders || {});
   s.stats = Object.assign({ checks: {}, recent: [] }, s.stats || {});
+  return migrate(s);
+}
+
+// Bring older saved data up to the current shape.
+function migrate(s) {
+  Object.values(s.days || {}).forEach(d => {
+    d.sym = d.sym && typeof d.sym === 'object' ? d.sym : {};
+    d.foods = Array.isArray(d.foods) ? d.foods : [];
+    if (d.remedies !== undefined && !Array.isArray(d.remedies)) d.remedies = [];
+  });
+  s.periods = (s.periods || []).filter(p => p && /^\d{4}-\d{2}-\d{2}$/.test(p.start));
+  s.version = 2;
   return s;
 }
 
