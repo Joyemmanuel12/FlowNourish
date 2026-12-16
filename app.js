@@ -1265,6 +1265,7 @@ function viewOnboarding() {
   } else if (o.step === 1) {
     body = `<h1>When did your last period start?</h1>
       <label class="field">First day of your last period<input type="date" id="onb-last" data-on="onbLast" max="${today()}" value="${esc(o.last)}"></label>
+      ${o.last && diffDays(o.last, today()) > 60 ? `<p class="note small" style="margin:0">That was over two months ago. That's fine: predictions will get better as you log new periods. If your periods have stopped unexpectedly, it's worth checking in with a doctor.</p>` : ''}
       <div class="row">${back}<button class="btn" data-act="onbNext" style="flex:1">${o.last ? 'Next' : 'Skip for now'}</button></div>`;
   } else if (o.step === 2) {
     body = `<h1>What's typical for you?</h1>
