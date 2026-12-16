@@ -62,6 +62,19 @@ async function run() {
   click(`#sev-${t}-cramps-4`);
   ok('persisted to localStorage', JSON.parse(W().localStorage.getItem(KEY)).days[t].sym.cramps === 4);
 
+  // Water, remedies, notes and relief ideas
+  click(`#water-${t}-p`); click(`#water-${t}-p`);
+  ok('water counter adds glasses', S().days[t].water === 2);
+  click(`#water-${t}-m`);
+  ok('water counter removes a glass', S().days[t].water === 1);
+  click(`#remedy-${t}-0`);
+  ok('remedy toggles on', (S().days[t].remedies || []).includes('Heat pad'));
+  const note = $(`#note-${t}`);
+  note.value = 'Slept badly';
+  note.dispatchEvent(new Event('change', { bubbles: true }));
+  ok('note saved', S().days[t].note === 'Slept badly');
+  ok('relief ideas shown for strong cramps', !!$('.relief') && /cramps/.test($('.relief').textContent));
+
   // Quick check from Today
   $('#quick-q').value = 'iced coffee';
   $('form[data-form="quickCheck"]').requestSubmit();
