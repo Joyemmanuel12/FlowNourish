@@ -47,6 +47,14 @@ function hydrate(obj) {
   return s;
 }
 
+// A backup must look like FlowNourish data before it replaces anything.
+function validBackup(obj) {
+  const isObj = v => v && typeof v === 'object' && !Array.isArray(v);
+  const isoOk = s => typeof s === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(s);
+  return isObj(obj) && isObj(obj.profile) && isObj(obj.days) && Object.keys(obj.days).every(isoOk) &&
+    (obj.periods === undefined || (Array.isArray(obj.periods) && obj.periods.every(p => isObj(p) && isoOk(p.start) && (p.end == null || isoOk(p.end)))));
+}
+
 let S = defaultState();
 let cryptoKey = null, cryptoSalt = null;
 let saveChain = Promise.resolve();
@@ -1840,7 +1848,7 @@ document.addEventListener('change', async ev => {
   if (t.id === 'import-input' && t.files && t.files[0]) {
     try {
       const obj = JSON.parse(await t.files[0].text());
-      if (!obj || !obj.profile || !obj.days) throw new Error('bad');
+      if (!validBackup(obj)) throw new Error('bad');
       if (S.profile.onboarded && !confirm('Replace the data on this device with this backup?')) return;
       S = hydrate(obj);
       ui.view = 'today';
