@@ -1279,6 +1279,37 @@ function sheetDay(iso) {
       <div style="margin-top:10px">${diaryList(iso)}</div></section>`}`;
 }
 
+// A printable summary of the last three periods for a gynaecologist or GP.
+function sheetReport() {
+  const done = sortedPeriods().filter(p => p.end).slice(-3);
+  const st = cycleStats();
+  const reps = done.map(computeReport);
+  const rows = reps.flatMap(r => r.rows);
+  const checked = rows.filter(r => r.checked);
+  const sym = SYMPTOMS.map(s => {
+    const vals = checked.map(r => r.sym[s.id] || 0);
+    return { label: s.label, avg: avg(vals), peak: vals.length ? Math.max(...vals) : 0 };
+  }).filter(s => s.peak > 0);
+  const list = status => Object.values(S.personal).filter(p => p.status === status).map(p => esc(p.name)).join(', ') || 'None yet';
+  return `<div class="sheet-head"><h2>Health summary</h2><button class="icon-btn no-print" data-act="closeSheet" aria-label="Close">×</button></div>
+    <p class="muted" style="margin:0">Prepared ${fmt(today(), { day: 'numeric', month: 'long', year: 'numeric' })} from self-reported FlowNourish logs${done.length ? ` covering the last ${done.length} period${done.length === 1 ? '' : 's'}` : ''}.</p>
+    <section class="card"><h2>Cycle</h2><div class="stats">
+      <div class="stat"><b>${st.cycleLen}</b><span>day average cycle</span></div>
+      <div class="stat"><b>${st.periodLen}</b><span>day average period</span></div>
+      <div class="stat"><b>${S.periods.length}</b><span>periods logged</span></div></div></section>
+    ${reps.length ? `<section class="card"><h2>Recent periods</h2><table class="history"><thead><tr><th scope="col">Started</th><th scope="col">Days</th><th scope="col">Avg cramps</th><th scope="col">Heavy days</th></tr></thead><tbody>
+      ${reps.map(r => `<tr><td>${fmt(r.period.start, { month: 'short', day: 'numeric', year: 'numeric' })}</td><td>${r.days.length}</td><td>${r1(r.crampAvg)}/5</td><td>${r.rows.filter(x => x.flow === 'heavy').length}</td></tr>`).join('')}
+      </tbody></table></section>` : ''}
+    ${sym.length ? `<section class="card"><h2>Symptoms (average and peak)</h2><div class="stack">${sym.map(s => `<div class="meter"><span>${esc(s.label)}</span><span class="track" aria-hidden="true"><i style="width:${(s.avg / 5) * 100}%"></i></span><span class="small">${r1(s.avg)} / ${s.peak}</span></div>`).join('')}</div></section>` : ''}
+    <section class="card"><h2>Flow and pain relief</h2><ul class="reasons">
+      <li>Heavy flow on ${rows.filter(r => r.flow === 'heavy').length} day(s)</li>
+      <li>Clots noted on ${rows.filter(r => r.clots).length} day(s)</li>
+      <li>Pain reliever used on ${rows.filter(r => r.remedies.includes('Pain reliever')).length} day(s)</li></ul></section>
+    <section class="card"><h2>Food patterns</h2><p class="small" style="margin-top:0"><strong>Seems to help:</strong> ${list('safe')}</p><p class="small" style="margin-bottom:0"><strong>Seems to worsen symptoms:</strong> ${list('trigger')}</p></section>
+    <p class="small muted" style="margin:0">These are personal logs, not a diagnosis. Patterns show what happened on the same days, not proven causes.</p>
+    <div class="row no-print"><button class="btn secondary" data-act="printWrap">Print or save as PDF</button></div>`;
+}
+
 function sheetWrap(start) {
   const p = S.periods.find(x => x.start === start);
   if (!p) return '<p>Period not found.</p>';
@@ -1426,8 +1457,8 @@ function renderSheet() {
   const old = root.querySelector('.sheet');
   const scroll = old ? old.scrollTop : 0;
   if (!ui.sheet) { root.innerHTML = ''; document.body.style.overflow = ''; return; }
-  const content = ui.sheet.type === 'day' ? sheetDay(ui.sheet.iso) : sheetWrap(ui.sheet.start);
-  const label = ui.sheet.type === 'day' ? fmt(ui.sheet.iso) : 'Cycle Wrap-Up';
+  const content = ui.sheet.type === 'day' ? sheetDay(ui.sheet.iso) : ui.sheet.type === 'report' ? sheetReport() : sheetWrap(ui.sheet.start);
+  const label = ui.sheet.type === 'day' ? fmt(ui.sheet.iso) : ui.sheet.type === 'report' ? 'Health summary' : 'Cycle Wrap-Up';
   root.innerHTML = `<div class="sheet-backdrop" data-act="backdrop"><div class="sheet" role="dialog" aria-modal="true" aria-label="${esc(label)}"><div class="grab" aria-hidden="true"></div>${content}</div></div>`;
   document.body.style.overflow = 'hidden';
   const sheet = root.querySelector('.sheet');

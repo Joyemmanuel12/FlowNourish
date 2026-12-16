@@ -234,6 +234,14 @@ group('explore helpful foods', () => {
   ok('no avoid foods in helpers', SYMPTOMS.every(s => helpfulFoods(s.id).every(f => baseVerdict(f) !== 'avoid')));
 });
 
+group('doctor summary', () => {
+  ui.sheet = { type: 'report' }; render();
+  const text = document.querySelector('.sheet').textContent;
+  ok('summary renders cycle stats', /day average cycle/.test(text));
+  ok('summary lists flow and pain relief', /Pain reliever used on/.test(text));
+  ui.sheet = null; render();
+});
+
 ok('no runtime errors', __errors.length === 0, __errors);
 document.getElementById('out').textContent = `RESULT ${pass} passed, ${fail} failed\n` + results.join('\n');
 }
