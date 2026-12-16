@@ -229,6 +229,18 @@ const FOODS = [
   { n: 'Raita', a: ['cucumber raita'], t: 'probiotic hydrating dairy', r: 'South Asian' },
   { n: 'Jeera water', a: ['cumin water', 'ajwain water'], t: 'debloat warm hydrating', r: 'Indian' },
   { n: 'Gulab jamun', a: ['jalebi', 'mithai'], t: 'sugar fried refined', r: 'South Asian' },
+
+  // More East and Southeast Asian dishes
+  { n: 'Seaweed salad', a: ['wakame', 'seaweed', 'nori'], t: 'mag iron sodium', r: 'Japanese / Korean' },
+  { n: 'Edamame', a: ['soybeans', 'soy beans'], t: 'protein iron mag fiber', r: 'East Asian' },
+  { n: 'Bubble tea', a: ['boba', 'milk tea', 'boba tea'], t: 'sugar lowcaffeine dairy processed', r: 'Taiwanese' },
+  { n: 'Soft tofu stew', a: ['sundubu', 'sundubu jjigae', 'tofu soup'], t: 'spicy protein warm iron', r: 'Korean' },
+  { n: 'Banh mi', a: ['banh mi sandwich'], t: 'refined sodium protein', r: 'Vietnamese' },
+  { n: 'Laksa', a: ['curry laksa'], t: 'spicy satfat warm', r: 'Malaysian / Singaporean' },
+  { n: 'Onigiri', a: ['rice ball'], t: 'refined sodium', r: 'Japanese' },
+  { n: 'Fresh spring rolls', a: ['summer rolls', 'goi cuon', 'rice paper rolls'], t: 'hydrating fiber lean', r: 'Vietnamese' },
+  { n: 'Green papaya salad', a: ['som tam', 'papaya salad'], t: 'spicy hydrating antiinf fiber', r: 'Thai / Lao' },
+  { n: 'Barley tea', a: ['boricha', 'mugicha'], t: 'warm hydrating debloat', r: 'Korean / Japanese' },
 ];
 
 // Words that change how a dish is judged, wherever they appear in a search.
