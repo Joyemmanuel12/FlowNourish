@@ -727,6 +727,12 @@ function viewToday() {
       <div class="row" style="margin-top:12px"><button class="btn" data-act="startOn" data-iso="${t}">My period started today</button></div></div>`;
   }
   parts.push(hero);
+  if (!info.inPeriod && PHASE_TIPS[info.phase]) {
+    const tip = PHASE_TIPS[info.phase];
+    parts.push(`<section class="card" aria-labelledby="phase-h"><h2 id="phase-h">${esc(info.phase)} phase focus</h2>
+      <p class="small" style="margin-top:0">${esc(tip.text)}</p>
+      <div class="chips">${tip.foods.map(n => `<button class="chip sm" data-act="check" data-q="${esc(n)}">${esc(n)}</button>`).join('')}</div></section>`);
+  }
 
   parts.push(flowCard(t, d));
   parts.push(symptomCard(t, d));
