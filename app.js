@@ -639,18 +639,22 @@ async function checkReminder() {
   if (!S.profile.onboarded || !reminderDue()) return;
   S.profile.lastReminder = today();
   save();
-  const title = 'FlowNourish check-in';
-  const body = 'Take 10 seconds to log how you feel and what you ate today.';
+  if (await notify('FlowNourish check-in', 'Take 10 seconds to log how you feel and what you ate today.')) return;
+  ui.reminderBanner = true;
+  render();
+}
+
+// Shows a system notification. Returns false when notifications aren't allowed.
+async function notify(title, body) {
   try {
     if ('Notification' in window && Notification.permission === 'granted') {
       const reg = navigator.serviceWorker && await navigator.serviceWorker.getRegistration();
       if (reg) reg.showNotification(title, { body, icon: 'icon.svg', tag: 'checkin' });
       else new Notification(title, { body, icon: 'icon.svg' });
-      return;
+      return true;
     }
   } catch (e) { console.warn(e); }
-  ui.reminderBanner = true;
-  render();
+  return false;
 }
 
 /* ---------------- UI state ---------------- */
