@@ -1139,6 +1139,8 @@ function viewInsights() {
     }).join('')}</div>` : '<p class="muted">Your first Wrap-Up arrives a day after your period ends.</p>'}
   </section>`);
 
+  parts.push(`<section class="card"><h2>For your doctor</h2><p class="small" style="margin-top:0">A one-page summary of your cycles, symptoms, flow and food patterns. Print it or save it as a PDF.</p>
+    <button class="btn secondary block" id="open-report" data-act="openReport">Open health summary</button></section>`);
   parts.push(personalListCard());
   parts.push(disclaimer());
   return parts.join('');
@@ -1661,6 +1663,7 @@ const ACT = {
     buzz(); save(); render();
     toast("Copied yesterday's symptoms. Adjust anything that changed.");
   },
+  openReport(el) { openSheet({ type: 'report' }, el); },
   clearRecent() { S.stats.recent = []; save(); render(); toast('Recent searches cleared.'); },
   cuisine(el) { ui.cuisine = ui.cuisine === el.dataset.v ? null : el.dataset.v; render(); },
   explore(el) { ui.explore = el.dataset.v; render(); },
