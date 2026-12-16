@@ -677,7 +677,7 @@ function viewToday() {
     hero = `<div class="card hero"><div class="muted">No period logged yet</div><div class="big">Welcome</div>
       <div class="row" style="margin-top:12px"><button class="btn" data-act="startOn" data-iso="${t}">My period started today</button></div></div>`;
   } else if (info.inPeriod) {
-    hero = `<div class="card hero"><div class="muted">${fmt(t, { weekday: 'long', month: 'long', day: 'numeric' })}</div>
+    hero = `<div class="card hero"><div class="muted">${greeting()} · ${fmt(t, { weekday: 'long', month: 'long', day: 'numeric' })}</div>
       <div class="big">Period day ${info.periodDay}</div>
       <div class="muted">Be gentle with yourself. Warm, magnesium-rich foods can help.</div>
       <div class="row" style="margin-top:12px"><button class="btn secondary" data-act="endOn" data-iso="${t}">My period ended today</button></div></div>`;
@@ -686,7 +686,7 @@ function viewToday() {
     const nextTxt = late ? `Period is ${-info.daysUntil} day${info.daysUntil === -1 ? '' : 's'} later than predicted`
       : info.daysUntil === 0 ? 'Period expected today'
       : `Next period in ${info.daysUntil} day${info.daysUntil === 1 ? '' : 's'} · ${fmtShort(info.next)}`;
-    hero = `<div class="card hero"><div class="muted">${fmt(t, { weekday: 'long', month: 'long', day: 'numeric' })} · ${info.phase} phase (estimate)</div>
+    hero = `<div class="card hero"><div class="muted">${greeting()} · ${info.phase} phase (estimate)</div>
       <div class="big">Cycle day ${info.cycleDay}</div>
       <div class="muted">${nextTxt}</div>
       <div class="row" style="margin-top:12px"><button class="btn" data-act="startOn" data-iso="${t}">My period started today</button></div></div>`;
@@ -707,6 +707,11 @@ function viewToday() {
 
   parts.push(disclaimer());
   return parts.join('');
+}
+
+function greeting() {
+  const h = new Date().getHours();
+  return h < 5 ? 'Good night' : h < 12 ? 'Good morning' : h < 18 ? 'Good afternoon' : 'Good evening';
 }
 
 function flowCard(iso, d) {
