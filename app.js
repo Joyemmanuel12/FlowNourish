@@ -1991,6 +1991,16 @@ document.addEventListener('keydown', ev => {
 
 window.addEventListener('afterprint', () => document.body.classList.remove('print-sheet'));
 
+// Swipe left or right on the calendar to change month.
+let swipeX = null;
+document.addEventListener('touchstart', ev => { swipeX = ev.target.closest && ev.target.closest('.cal') ? ev.touches[0].clientX : null; }, { passive: true });
+document.addEventListener('touchend', ev => {
+  if (swipeX === null) return;
+  const dx = ev.changedTouches[0].clientX - swipeX;
+  swipeX = null;
+  if (Math.abs(dx) > 60) (dx < 0 ? ACT.calNext : ACT.calPrev)();
+}, { passive: true });
+
 /* ---------------- Start ---------------- */
 let lastDay = today();
 function afterLoad() {
