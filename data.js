@@ -219,6 +219,16 @@ const FOODS = [
   { n: 'Oxtail stew', a: ['oxtail', 'stew beef'], t: 'redmeat satfat sodium protein', r: 'Caribbean' },
   { n: 'Steamed fish', a: ['escovitch fish', 'steamed snapper'], t: 'omega3 lean protein warm', r: 'Caribbean' },
   { n: 'Breadfruit', a: ['roasted breadfruit', 'ulu'], t: 'potassium fiber', r: 'Caribbean / Pacific' },
+
+  // More South Asian dishes
+  { n: 'Poha', a: ['flattened rice', 'aval'], t: 'iron refined', r: 'Indian' },
+  { n: 'Upma', a: ['rava upma'], t: 'refined warm', r: 'South Indian' },
+  { n: 'Rasam', a: ['tomato rasam'], t: 'warm hydrating antiinf spicy', r: 'South Indian' },
+  { n: 'Lassi', a: ['mango lassi', 'sweet lassi'], t: 'dairy probiotic sugar', r: 'South Asian' },
+  { n: 'Sprouts salad', a: ['moong sprouts', 'sprouted moong', 'bean sprouts'], t: 'protein fiber iron hydrating', r: 'Indian' },
+  { n: 'Raita', a: ['cucumber raita'], t: 'probiotic hydrating dairy', r: 'South Asian' },
+  { n: 'Jeera water', a: ['cumin water', 'ajwain water'], t: 'debloat warm hydrating', r: 'Indian' },
+  { n: 'Gulab jamun', a: ['jalebi', 'mithai'], t: 'sugar fried refined', r: 'South Asian' },
 ];
 
 // Words that change how a dish is judged, wherever they appear in a search.
