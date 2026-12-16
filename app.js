@@ -876,9 +876,11 @@ function diaryList(iso) {
   const d = getDay(iso);
   const foods = d ? d.foods : [];
   if (!foods.length) return `<p class="muted small">Nothing logged yet. Check a food above, then tap “Log it”.</p>`;
-  return `<ul class="diary">${foods.map(f => `<li>
+  const rank = f => { const i = MEALS.indexOf(f.meal); return i < 0 ? MEALS.length : i; };
+  const sorted = foods.slice().sort((a, b) => rank(a) - rank(b));
+  return `<ul class="diary">${sorted.map((f, i) => `${i === 0 || sorted[i - 1].meal !== f.meal ? `<li class="meal-head">${esc(f.meal || 'Other')}</li>` : ''}<li>
     ${f.photo ? `<img src="${f.photo}" alt="">` : ''}
-    <div class="name">${esc(f.name)}<div class="muted small">${esc(f.meal || '')}</div></div>
+    <div class="name">${esc(f.name)}</div>
     ${verdictBadge(f.verdict)}
     <button class="del" data-act="delFood" data-iso="${iso}" data-id="${f.id}" aria-label="Remove ${esc(f.name)}">×</button></li>`).join('')}</ul>`;
 }
