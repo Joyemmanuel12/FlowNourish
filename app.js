@@ -901,11 +901,21 @@ function foodList(foods) {
   return `<ul class="suggest">${foods.map(f => `<li><button type="button" data-act="check" data-q="${esc(f.n)}"><span>${esc(f.n)}${f.r ? ` <span class="muted small">· ${esc(f.r)}</span>` : ''}</span>${verdictBadge(baseVerdict(f))}</button></li>`).join('')}</ul>`;
 }
 
+function cuisines() {
+  const set = new Set();
+  FOODS.forEach(f => (f.r || '').split(' / ').forEach(r => { if (r.trim()) set.add(r.trim()); }));
+  return [...set].sort();
+}
+
 function exploreCard() {
   const sym = ui.explore || 'cramps';
   return `<section class="card" aria-labelledby="explore-h"><h2 id="explore-h">Foods that help with…</h2>
     <div class="chips" role="group" aria-label="Symptom">${SYMPTOMS.map(s => `<button class="chip sm" id="explore-${s.id}" data-act="explore" data-v="${s.id}" aria-pressed="${sym === s.id}">${esc(s.label)}</button>`).join('')}</div>
     <div style="margin-top:12px">${foodList(helpfulFoods(sym))}</div>
+    <details ${ui.cuisine ? 'open' : ''} style="margin-top:12px"><summary>Explore by cuisine</summary>
+      <div class="chips">${cuisines().map((c, i) => `<button class="chip sm" id="cuisine-${i}" data-act="cuisine" data-v="${esc(c)}" aria-pressed="${ui.cuisine === c}">${esc(c)}</button>`).join('')}</div>
+      ${ui.cuisine ? `<div style="margin-top:12px">${foodList(FOODS.filter(f => (f.r || '').split(' / ').map(x => x.trim()).includes(ui.cuisine)))}</div>` : ''}
+    </details>
   </section>`;
 }
 
@@ -1602,6 +1612,7 @@ const ACT = {
     buzz(); save(); render();
     toast("Copied yesterday's symptoms. Adjust anything that changed.");
   },
+  cuisine(el) { ui.cuisine = ui.cuisine === el.dataset.v ? null : el.dataset.v; render(); },
   explore(el) { ui.explore = el.dataset.v; render(); },
   trendMetric(el) { ui.trendMetric = el.dataset.v; render(); },
   water(el) {
