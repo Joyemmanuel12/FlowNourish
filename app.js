@@ -509,7 +509,11 @@ function compare(checked, hasIt) {
 function computeReport(p) {
   const end = p.end || today();
   const days = range(p.start, end);
-  const rows = days.map(iso => { const d = S.days[iso] || {}; return { iso, sym: d.sym || {}, checked: !!d.checked, flow: d.flow, foods: d.foods || [] }; });
+  const rows = days.map(iso => {
+    const d = S.days[iso] || {};
+    return { iso, sym: d.sym || {}, checked: !!d.checked, flow: d.flow, clots: !!d.clots, foods: d.foods || [],
+      remedies: d.remedies || [], water: d.water || 0, note: d.note || '' };
+  });
   const checked = rows.filter(r => r.checked);
   const symSummary = SYMPTOMS.map(s => {
     const vals = checked.map(r => r.sym[s.id] || 0);
@@ -554,7 +558,15 @@ function computeReport(p) {
   }
   const crampAvg = avg(checked.map(r => r.sym.cramps || 0));
 
-  return { period: p, days, rows, checked, symSummary, helpful, harmful, strong, groups, mix, foodCount: allFoods.length, checks, prevCramps, crampAvg };
+  const remedyEffects = [];
+  REMEDIES.forEach(name => {
+    const c = compare(checked, r => r.remedies.includes(name));
+    if (c && c.diff <= -1) remedyEffects.push({ name, ...c });
+  });
+  remedyEffects.sort((a, b) => a.diff - b.diff);
+
+  return { period: p, days, rows, checked, symSummary, helpful, harmful, strong, groups, mix, foodCount: allFoods.length, checks, prevCramps, crampAvg,
+    remedyEffects };
 }
 
 function effectText(e) {
@@ -1136,6 +1148,8 @@ function sheetWrap(start) {
     <section class="card"><h2>What may have made things worse</h2>${rep.harmful.length ? rep.harmful.map(e => `<div class="insight"><span class="mk bad" aria-hidden="true">−</span><div>${esc(effectText(e))}</div></div>`).join('') : '<p class="muted small" style="margin:0">No clear triggers found this period.</p>'}</section>
     ${rep.groups.length ? `<section class="card"><h2>Food patterns</h2>${rep.groups.map(g => `<div class="insight"><span class="mk ${g.diff < 0 ? 'good' : 'bad'}" aria-hidden="true">${g.diff < 0 ? '+' : '−'}</span>
       <div><strong>${esc(g.name)}</strong> on period day${g.onDays.length > 1 ? 's' : ''} ${g.onDays.join(', ')}: your ${esc(g.label)} averaged ${r1(g.with)}/5 on those days, compared with ${r1(g.without)}/5 on other days.</div></div>`).join('')}</section>` : ''}
+    ${rep.remedyEffects.length ? `<section class="card"><h2>Remedies that helped</h2>${rep.remedyEffects.map(e => `<div class="insight"><span class="mk good" aria-hidden="true">+</span>
+      <div>On days with ${esc(e.name.toLowerCase())}, your ${esc(e.label)} averaged ${r1(e.with)}/5, compared with ${r1(e.without)}/5 on other days.</div></div>`).join('')}</section>` : ''}
     ${totalMix ? `<section class="card"><h2>Your food choices</h2><div class="stack">${['great', 'moderate', 'avoid'].map(v => `<div class="meter"><span>${VERDICTS[v].label}</span><span class="track" aria-hidden="true"><i style="width:${pct(rep.mix[v])}%"></i></span><span class="small">${pct(rep.mix[v])}%</span></div>`).join('')}</div>
       <p class="small muted" style="margin-bottom:0">${rep.checks} food check${rep.checks === 1 ? '' : 's'} during this period.</p></section>` : ''}
     ${w && w.personalUpdates ? `<p class="note personal">We added ${w.personalUpdates} food${w.personalUpdates === 1 ? '' : 's'} to your safe and trigger list. Future food checks will take ${w.personalUpdates === 1 ? 'it' : 'them'} into account.</p>` : ''}
