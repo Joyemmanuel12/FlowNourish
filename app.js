@@ -1013,6 +1013,19 @@ function viewInsights() {
       <p class="small muted">${trendSentence(trend, label)}</p></section>`);
   }
 
+  // Cycle history
+  const hist = sortedPeriods();
+  if (hist.length >= 2) {
+    const lengths = hist.slice(1).map((p, i) => diffDays(hist[i].start, p.start));
+    const rows = hist.slice(0, -1).map((p, i) => ({ p, len: lengths[i] })).reverse().slice(0, 6);
+    const min = Math.min(...lengths), max = Math.max(...lengths);
+    parts.push(`<section class="card"><h2>Cycle history</h2>
+      <p class="small" style="margin-top:0">${lengths.length === 1 ? `Your last cycle was ${lengths[0]} days.` : `Your cycles ranged from ${min} to ${max} days${max - min > 7 ? '. Cycles that vary by more than a week are worth mentioning to a doctor.' : '.'}`}</p>
+      <table class="history"><thead><tr><th scope="col">Started</th><th scope="col">Cycle</th><th scope="col">Period</th></tr></thead><tbody>
+      ${rows.map(r => `<tr><td>${fmt(r.p.start, { month: 'short', day: 'numeric', year: 'numeric' })}</td><td>${r.len} days</td><td>${r.p.end ? diffDays(r.p.start, r.p.end) + 1 + ' days' : '–'}</td></tr>`).join('')}
+      </tbody></table></section>`);
+  }
+
   // Wrap-ups
   parts.push(`<section class="card"><h2>Cycle Wrap-Ups</h2>
     ${ps.length ? `<div class="stack">${ps.map(p => {
