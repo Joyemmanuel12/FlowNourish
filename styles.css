@@ -153,6 +153,11 @@ input[type="text"], input[type="date"], input[type="number"], input[type="time"]
   background: var(--surface); width: 100%;
 }
 input:focus, select:focus { border-color: var(--brand); outline: none; }
+.note-input {
+  width: 100%; min-height: 88px; padding: 10px 14px; border-radius: 12px; border: 2px solid var(--border);
+  background: var(--surface); resize: vertical;
+}
+.note-input:focus { border-color: var(--brand); outline: none; }
 .search { display: flex; gap: 8px; align-items: center; }
 .search input { flex: 1; font-size: 18px; }
 .suggest { list-style: none; margin: 6px 0 0; padding: 0; border: 1px solid var(--border); border-radius: 12px; overflow: hidden; }

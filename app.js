@@ -704,6 +704,7 @@ function viewToday() {
       <button class="icon-btn" type="button" data-act="goCamera" aria-label="Check a photo">${ICONS.camera}</button>
     </form>
     <h3>Today's food diary</h3>${diaryList(t)}</section>`);
+  parts.push(notesCard(t, d));
 
   parts.push(disclaimer());
   return parts.join('');
@@ -719,6 +720,14 @@ function buzz() {
 function greeting() {
   const h = new Date().getHours();
   return h < 5 ? 'Good night' : h < 12 ? 'Good morning' : h < 18 ? 'Good afternoon' : 'Good evening';
+}
+
+function notesCard(iso, d) {
+  return `<section class="card" aria-labelledby="note-h-${iso}"><h2 id="note-h-${iso}">Notes</h2>
+    <label class="sr-only" for="note-${iso}">Notes for ${fmt(iso)}</label>
+    <textarea id="note-${iso}" class="note-input" data-on="note" data-iso="${iso}" rows="3" maxlength="1000"
+      placeholder="Anything worth remembering? Sleep, stress, exercise, how your body feels…">${esc(d.note || '')}</textarea>
+  </section>`;
 }
 
 function flowCard(iso, d) {
@@ -1022,6 +1031,7 @@ function sheetDay(iso) {
     ${periodCtl}
     ${flowCard(iso, d)}
     ${symptomCard(iso, d)}
+    ${notesCard(iso, d)}
     <section class="card"><div class="row between"><h2 style="margin:0">Food diary</h2><button class="btn secondary" data-act="addFoodFor" data-iso="${iso}">Add food</button></div>
       <div style="margin-top:10px">${diaryList(iso)}</div></section>`}`;
 }
@@ -1539,6 +1549,12 @@ document.addEventListener('input', ev => {
 
 document.addEventListener('change', async ev => {
   const t = ev.target;
+  if (t.dataset.on === 'note') {
+    const d = getDay(t.dataset.iso, true);
+    d.note = t.value.trim();
+    save();
+    toast('Note saved.');
+  }
   if (t.dataset.on === 'remTime') { S.profile.reminders.time = t.value || '20:00'; S.profile.lastReminder = null; save(); }
   if (t.dataset.on === 'onbLast') { ui.onb.last = t.value; render(); }
   if (t.id === 'photo-input' && t.files && t.files[0]) {
