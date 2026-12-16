@@ -937,7 +937,7 @@ function viewCheck() {
     <input type="file" id="photo-input" accept="image/*" capture="environment" hidden>
     <ul class="suggest" id="suggest" hidden></ul>
     ${!r && !c.photo ? `<h3>Try</h3><div class="chips">${examples.map(e => `<button class="chip sm" data-act="check" data-q="${esc(e)}">${esc(e)}</button>`).join('')}</div>
-      ${S.stats.recent.length ? `<h3>Recent</h3><div class="chips">${S.stats.recent.map(e => `<button class="chip sm" data-act="check" data-q="${esc(e)}">${esc(e)}</button>`).join('')}</div>` : ''}` : ''}
+      ${S.stats.recent.length ? `<div class="row between"><h3>Recent</h3><button class="chip sm" data-act="clearRecent">Clear</button></div><div class="chips">${S.stats.recent.map(e => `<button class="chip sm" data-act="check" data-q="${esc(e)}">${esc(e)}</button>`).join('')}</div>` : ''}` : ''}
   </section>`);
 
   if (!r && !c.photo) parts.push(exploreCard());
@@ -1612,6 +1612,7 @@ const ACT = {
     buzz(); save(); render();
     toast("Copied yesterday's symptoms. Adjust anything that changed.");
   },
+  clearRecent() { S.stats.recent = []; save(); render(); toast('Recent searches cleared.'); },
   cuisine(el) { ui.cuisine = ui.cuisine === el.dataset.v ? null : el.dataset.v; render(); },
   explore(el) { ui.explore = el.dataset.v; render(); },
   trendMetric(el) { ui.trendMetric = el.dataset.v; render(); },
