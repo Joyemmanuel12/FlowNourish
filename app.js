@@ -308,7 +308,20 @@ function analyze(text, iso = today()) {
   result.bad = uniq(result.components.flatMap(c => c.bad));
   result.context = result.components.length > 1 ? judge(result.tags, null, sym).context : result.components[0].context;
   result.swaps = result.verdict === 'great' ? [] : findSwaps(result);
+  if (result.verdict === 'moderate') result.portion = portionTip(result.tags);
   return result;
+}
+
+// One practical tip for foods that are fine in moderation.
+function portionTip(tags) {
+  if (tags.includes('lowcaffeine')) return 'One cup is fine. Skip a second one today.';
+  if (tags.includes('natsugar')) return 'Pair it with protein or nuts to soften the sugar spike.';
+  if (tags.includes('refined')) return 'Keep the portion small and add vegetables or protein.';
+  if (tags.includes('spicy')) return 'Go easy on the heat if your stomach feels unsettled.';
+  if (tags.includes('fried')) return 'A small portion is fine. Balance it with something fresh.';
+  if (tags.includes('sodium')) return 'Drink extra water today to offset the salt.';
+  if (tags.includes('dairy')) return 'Fine for most people. Skip it if dairy usually bloats you.';
+  return 'Fine in a normal portion. Notice how you feel afterwards.';
 }
 
 function applyPersonal(result, comps) {
@@ -779,6 +792,7 @@ function resultCard(r, date) {
       ${r.suggest && r.suggest.length ? `<p class="small muted" style="margin:10px 0 6px">Did you mean</p><div class="chips">${r.suggest.map(f => `<button class="chip sm" data-act="check" data-q="${esc(f.n)}">${esc(f.n)}</button>`).join('')}</div>` : ''}` : ''}
     ${multi ? `<div class="components">${r.components.map(c => `<div class="comp"><span>${esc(c.name)}</span>${verdictBadge(c.verdict)}</div>`).join('')}</div>` : ''}
     ${reasons ? `<ul class="reasons">${reasons}</ul>` : ''}
+    ${r.portion ? `<p class="note" style="margin:10px 0 0"><strong>Portion tip:</strong> ${esc(r.portion)}</p>` : ''}
     ${r.context.map(t => `<p class="note" style="margin:10px 0 0"><strong>Right now:</strong> ${esc(t)}</p>`).join('')}
     ${r.personal.map(p => `<p class="note personal" style="margin:10px 0 0">${multi ? `<strong>${esc(p.name)}:</strong> ` : ''}${esc(p.text)}</p>`).join('')}
     ${r.swaps.length ? `<h3>${r.verdict === 'avoid' ? 'Try this instead' : 'Even better options'}</h3>
