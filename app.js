@@ -709,6 +709,13 @@ function viewToday() {
   return parts.join('');
 }
 
+// A tiny vibration on phones confirms a tap without needing to look.
+function buzz() {
+  if (S.profile.haptics === false || !navigator.vibrate) return;
+  if (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  try { navigator.vibrate(8); } catch (e) { /* not allowed */ }
+}
+
 function greeting() {
   const h = new Date().getHours();
   return h < 5 ? 'Good night' : h < 12 ? 'Good morning' : h < 18 ? 'Good afternoon' : 'Good evening';
@@ -1306,6 +1313,7 @@ const ACT = {
     const { iso, v } = el.dataset;
     const d = getDay(iso, true);
     d.flow = d.flow === v ? null : v;
+    buzz();
     let msg = null;
     if (d.flow && d.flow !== 'spotting' && !periodOn(iso) && iso <= today()) {
       startPeriod(iso);
@@ -1320,6 +1328,7 @@ const ACT = {
     const d = getDay(iso, true);
     d.sym[s] = d.sym[s] === n ? 0 : n;
     d.checked = true;
+    buzz();
     save(); render();
   },
   startOn(el) {
@@ -1382,6 +1391,7 @@ const ACT = {
     ui.check = { query: '', result: null, date: null, photo: null, meal: null };
     if (date !== today()) { ui.view = 'calendar'; ui.sheet = { type: 'day', iso: date }; }
     save(); render();
+    buzz();
     toast(`Logged ${r.title}.`);
   },
   delFood(el) {
