@@ -758,7 +758,7 @@ function viewCheck() {
     ${date !== today() ? `<div class="note" style="margin-bottom:10px">Checking and logging for <strong>${fmt(date)}</strong>. <button class="chip sm" data-act="checkToday">Switch to today</button></div>` : ''}
     <form class="search" data-form="check" role="search">
       <label class="sr-only" for="q">Food or drink</label>
-      <input id="q" type="search" value="${esc(c.query)}" placeholder="Type a food or drink" autocomplete="off" enterkeyhint="search">
+      <input id="q" type="search" aria-controls="suggest" aria-autocomplete="list" value="${esc(c.query)}" placeholder="Type a food or drink" autocomplete="off" enterkeyhint="search">
       ${SR ? `<button class="icon-btn ${ui.listening ? 'listening' : ''}" type="button" data-act="voice" aria-label="${ui.listening ? 'Listening… tap to stop' : 'Search by voice'}">${ICONS.mic}</button>` : ''}
       <button class="icon-btn" type="button" data-act="camera" aria-label="Take or choose a photo">${ICONS.camera}</button>
     </form>
@@ -1539,6 +1539,18 @@ document.addEventListener('toggle', ev => {
 }, true);
 
 document.addEventListener('keydown', ev => {
+  const t = ev.target;
+  const items = () => [...document.querySelectorAll('#suggest button')];
+  if (t.id === 'q' && ev.key === 'ArrowDown' && items().length) { ev.preventDefault(); items()[0].focus(); return; }
+  if (t.id === 'q' && ev.key === 'Escape') { const ul = document.getElementById('suggest'); if (ul && !ul.hidden) { ul.hidden = true; return; } }
+  if (t.closest && t.closest('#suggest') && (ev.key === 'ArrowDown' || ev.key === 'ArrowUp')) {
+    ev.preventDefault();
+    const list = items();
+    const i = list.indexOf(t) + (ev.key === 'ArrowDown' ? 1 : -1);
+    if (i < 0) document.getElementById('q').focus();
+    else if (list[i]) list[i].focus();
+    return;
+  }
   if (ev.key === 'Escape' && ui.sheet) closeSheet();
 });
 
