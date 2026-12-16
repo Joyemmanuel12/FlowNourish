@@ -1137,7 +1137,8 @@ function viewSettings() {
   <section class="card"><h2>Reminders</h2>
     <div class="row between"><span>Daily check-in during period days</span>
       <button class="chip" id="rem-toggle" data-act="toggleReminders" aria-pressed="${remindersOn}">${remindersOn ? 'On' : 'Off'}</button></div>
-    ${remindersOn ? `<label class="field" style="margin-top:12px">Remind me at<input type="time" id="rem-time" data-on="remTime" value="${esc(p.reminders.time)}"></label>` : ''}
+    ${remindersOn ? `<label class="field" style="margin-top:12px">Remind me at<input type="time" id="rem-time" data-on="remTime" value="${esc(p.reminders.time)}"></label>
+      <button class="btn ghost" style="margin-top:10px" data-act="testReminder">Send a test reminder</button>` : ''}
     <p class="small muted">${perm === 'denied' ? 'Notifications are blocked in your browser settings, so reminders will appear inside the app instead. ' : ''}Reminders fire while FlowNourish is open or installed to your home screen. SMS reminders aren't available because no data leaves your device.</p>
   </section>
   <section class="card"><h2>Privacy</h2>
@@ -1724,6 +1725,10 @@ const ACT = {
     toast('Passcode lock is on.');
   },
   lockNow() { lockApp(); },
+  async testReminder() {
+    const sent = await notify('FlowNourish check-in', 'This is how your daily reminder will look.');
+    toast(sent ? 'Test reminder sent.' : 'Notifications are off for this site, so reminders will show inside the app.');
+  },
   async changePin() {
     const pin = (document.getElementById('pin-change') || {}).value || '';
     if (pin.length < 4) { toast('Use at least 4 characters.'); return; }
