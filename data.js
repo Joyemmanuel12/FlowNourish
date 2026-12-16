@@ -344,6 +344,19 @@ const FLOWS = [
   { id: 'heavy',    label: 'Heavy' },
 ];
 
+// What tends to help each symptom: foods to check plus one practical tip.
+const RELIEF = {
+  cramps: { foods: ['Ginger tea', 'Banana', 'Pumpkin seeds', 'Grilled salmon'], tip: 'Warmth helps. Try a heat pad on your lower belly and a warm drink.' },
+  backPain: { foods: ['Grilled salmon', 'Pumpkin seeds', 'Golden milk'], tip: 'Gentle stretching and a heat pad on your lower back can ease the ache.' },
+  bloating: { foods: ['Peppermint tea', 'Cucumber', 'Watermelon', 'Papaya'], tip: 'Go easy on salt and fizzy drinks, and keep sipping water.' },
+  nausea: { foods: ['Ginger tea', 'Congee', 'Banana', 'Peppermint tea'], tip: 'Small, plain meals and sips of ginger or peppermint tea usually sit best.' },
+  constipation: { foods: ['Oatmeal', 'Papaya', 'Chia pudding', 'Berries'], tip: 'Fibre plus plenty of water keeps things moving.' },
+  diarrhea: { foods: ['Banana', 'Congee', 'Electrolyte water', 'Bone broth'], tip: 'Replace fluids and salts, and choose bland foods for now.' },
+  headache: { foods: ['Water', 'Electrolyte water', 'Almonds', 'Spinach'], tip: 'Dehydration and low magnesium are common culprits. Start with a big glass of water.' },
+  fatigue: { foods: ['Lentil soup', 'Spinach', 'Eggs', 'Dates'], tip: 'Iron-rich foods replace what you lose. Pair them with vitamin C, such as an orange.' },
+  mood: { foods: ['Dark chocolate', 'Banana', 'Grilled salmon', 'Oatmeal'], tip: 'Regular meals with slow carbs and omega-3s can soften mood swings.' },
+};
+
 // Non-food things people try for period pain, logged so the Wrap-Up can compare them.
 const REMEDIES = ['Heat pad', 'Pain reliever', 'Rest', 'Gentle exercise', 'Warm bath', 'Stretching', 'Massage', 'Extra sleep'];
 

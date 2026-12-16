@@ -174,6 +174,12 @@ group('quick log favourites', () => {
   S.days = saved;
 });
 
+group('relief ideas', () => {
+  const missing = Object.values(RELIEF).flatMap(r => r.foods).filter(n => !findFood(n));
+  ok('every relief food is in the food list', missing.length === 0, missing);
+  ok('every symptom has relief ideas', SYMPTOMS.every(s => RELIEF[s.id]));
+});
+
 ok('no runtime errors', __errors.length === 0, __errors);
 document.getElementById('out').textContent = `RESULT ${pass} passed, ${fail} failed\n` + results.join('\n');
 }
