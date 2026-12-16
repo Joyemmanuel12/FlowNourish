@@ -1141,7 +1141,7 @@ function render() {
   const [title, fn] = VIEWS[ui.view] || VIEWS.today;
   document.title = `${title} · FlowNourish`;
   if (location.hash.slice(1) !== ui.view) history.replaceState(history.state, '', '#' + ui.view);
-  app.innerHTML = `<header class="topbar"><div class="logo">${ICONS.logo}<span>FlowNourish</span></div><span class="sub">${title}</span></header><main id="main">${fn()}</main>`;
+  app.innerHTML = `<header class="topbar"><div class="logo">${ICONS.logo}<span>FlowNourish</span></div><span class="sub">${title}</span></header><main id="main" tabindex="-1">${fn()}</main>`;
   const unseen = Object.values(S.wrapups).some(w => !w.seen);
   nav.hidden = false;
   nav.innerHTML = `<ul>${NAV.map(([v, l]) => `<li><button id="nav-${v}" data-act="nav" data-v="${v}" class="${v === 'check' ? 'scan-tab' : ''}" ${ui.view === v ? 'aria-current="page"' : ''}>
@@ -1343,6 +1343,7 @@ const ACT = {
   },
   openDay(el) { openSheet({ type: 'day', iso: el.dataset.iso }, el); },
   closeSheet() { closeSheet(); },
+  skip() { const m = document.getElementById('main'); if (m) m.focus(); },
   backdrop() { closeSheet(); },
   calPrev() { const [y, m] = ui.calMonth.split('-').map(Number); ui.calMonth = toISO(new Date(y, m - 2, 1)).slice(0, 7); render(); },
   calNext() { const [y, m] = ui.calMonth.split('-').map(Number); ui.calMonth = toISO(new Date(y, m, 1)).slice(0, 7); render(); },
