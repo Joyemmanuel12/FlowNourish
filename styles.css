@@ -177,7 +177,7 @@ input:focus, select:focus { border-color: var(--brand); outline: none; }
 .result.avoid { border-left: 6px solid var(--avoid); }
 .reasons { list-style: none; padding: 0; margin: 8px 0 0; display: grid; gap: 6px; }
 .reasons li { display: flex; gap: 8px; align-items: flex-start; }
-.reasons .mk { flex: none; width: 22px; height: 22px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; font-weight: 900; font-size: 14px; margin-top: 1px; }
+.mk { flex: none; width: 22px; height: 22px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; font-weight: 900; font-size: 14px; margin-top: 1px; }
 .mk.good { background: var(--great-bg); color: var(--great); }
 .mk.bad { background: var(--avoid-bg); color: var(--avoid); }
 .mk.info { background: var(--mod-bg); color: var(--mod); }
