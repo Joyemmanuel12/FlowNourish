@@ -695,6 +695,7 @@ function viewToday() {
 
   parts.push(flowCard(t, d));
   parts.push(symptomCard(t, d));
+  parts.push(reliefCard(t, d));
 
   // Quick food check + diary
   const favs = favoriteFoods();
@@ -724,6 +725,18 @@ function buzz() {
 function greeting() {
   const h = new Date().getHours();
   return h < 5 ? 'Good night' : h < 12 ? 'Good morning' : h < 18 ? 'Good afternoon' : 'Good evening';
+}
+
+// Ideas for the two strongest symptoms logged today (3/5 or more).
+function reliefCard(iso, d) {
+  const strong = SYMPTOMS.filter(s => (d.sym[s.id] || 0) >= 3).sort((a, b) => d.sym[b.id] - d.sym[a.id]).slice(0, 2);
+  if (!strong.length) return '';
+  const usable = n => { const f = findFood(n); const p = f && S.personal[f.key]; return !(p && p.status === 'trigger'); };
+  return `<section class="card relief" aria-labelledby="relief-h-${iso}"><h2 id="relief-h-${iso}">Relief ideas</h2>
+    ${strong.map(s => `<div class="relief-item"><h3>For your ${esc(s.label.toLowerCase())} (${d.sym[s.id]}/5)</h3>
+      <p class="small" style="margin:0 0 8px">${esc(RELIEF[s.id].tip)}</p>
+      <div class="chips">${RELIEF[s.id].foods.filter(usable).map(n => `<button class="chip sm" data-act="check" data-q="${esc(n)}">${esc(n)}</button>`).join('')}</div></div>`).join('')}
+  </section>`;
 }
 
 function waterCard(iso, d) {
