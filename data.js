@@ -262,6 +262,14 @@ const FOODS = [
   { n: 'Labneh', a: ['labne'], t: 'dairy probiotic satfat', r: 'Levantine' },
   { n: 'Baklava', a: [], t: 'sugar satfat refined', r: 'Middle Eastern / Turkish' },
   { n: 'Ful medames', a: ['ful', 'foul', 'fava beans'], t: 'iron protein fiber mag', r: 'Egyptian / Sudanese' },
+
+  // East African dishes
+  { n: 'Matoke', a: ['matooke', 'green banana stew'], t: 'potassium fiber warm', r: 'Ugandan / Kenyan' },
+  { n: 'Githeri', a: [], t: 'protein fiber iron', r: 'Kenyan' },
+  { n: 'Mukimo', a: [], t: 'potassium fiber', r: 'Kenyan' },
+  { n: 'Fish stew', a: ['tilapia stew', 'fish curry', 'samaki'], t: 'omega3 protein warm', r: 'East African' },
+  { n: 'Kachumbari', a: ['tomato onion salad', 'pico de gallo'], t: 'hydrating antiinf fiber', r: 'East African' },
+  { n: 'Shiro', a: ['shiro wat'], t: 'iron protein spicy warm', r: 'Ethiopian / Eritrean' },
 ];
 
 // Words that change how a dish is judged, wherever they appear in a search.
