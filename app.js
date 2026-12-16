@@ -951,7 +951,7 @@ function viewCalendar() {
     const inP = periodOn(iso);
     const cls = ['day'];
     if (iso.slice(0, 7) !== ui.calMonth) cls.push('out');
-    if (inP) cls.push('period');
+    if (inP) { cls.push('period'); if (d && d.flow) cls.push('f-' + d.flow); }
     else if (d && d.flow) cls.push('period', 'spot');
     else if (pred.has(iso)) cls.push('predicted');
     if (iso === t) cls.push('today');
@@ -970,7 +970,7 @@ function viewCalendar() {
       <h2 style="margin:0">${first.toLocaleDateString(undefined, { month: 'long', year: 'numeric' })}</h2>
       <button class="icon-btn" id="cal-next" data-act="calNext" aria-label="Next month">›</button></div>
     <div class="cal">${['M', 'T', 'W', 'T', 'F', 'S', 'S'].map((x, i) => `<div class="dow" aria-hidden="true" title="${['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'][i]}">${x}</div>`).join('')}${cells.join('')}</div>
-    <div class="legend"><span><i class="sw period"></i>Period</span><span><i class="sw predicted"></i>Predicted</span><span>• Symptoms / food logged</span></div>
+    <div class="legend"><span><i class="sw period"></i>Period (darker = heavier)</span><span><i class="sw predicted"></i>Predicted</span><span>• Symptoms / food logged</span></div>
     ${ui.calMonth !== t.slice(0, 7) ? `<button class="btn ghost block" style="margin-top:12px" data-act="calToday">Back to today</button>` : ''}
   </section>
   <section class="card"><h2>Predictions</h2>

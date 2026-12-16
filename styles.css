@@ -19,6 +19,8 @@
   --avoid-bg: #fde2e6;
   --period: #c0234e;
   --period-soft: #f9d3dc;
+  --period-strong: #8f0f33;
+  --period-light: #d4537a;
   --predict: #c0234e;
   --shadow: 0 1px 2px rgba(40, 10, 20, .06), 0 4px 16px rgba(40, 10, 20, .06);
   --radius: 16px;
@@ -45,6 +47,8 @@
   --avoid-bg: #3d1219;
   --period: #ff6f93;
   --period-soft: #4a1e2b;
+  --period-strong: #ff3d6e;
+  --period-light: #a3455f;
   --predict: #ff8fae;
   --shadow: 0 1px 2px rgba(0, 0, 0, .4);
   color-scheme: dark;
@@ -205,6 +209,8 @@ input:focus, select:focus { border-color: var(--brand); outline: none; }
 .cal .day.out { opacity: .35; }
 .cal .day.period { background: var(--period); color: #fff; }
 .cal .day.period.spot { background: var(--period-soft); color: var(--text); }
+.cal .day.period.f-heavy { background: var(--period-strong); }
+.cal .day.period.f-light, .cal .day.period.f-spotting { background: var(--period-light); }
 .cal .day.predicted { background: transparent; border: 2px dashed var(--predict); }
 .cal .day.today { border-color: var(--text); border-style: solid; }
 .cal .day .dots { display: flex; gap: 2px; height: 6px; margin-top: 2px; }
