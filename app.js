@@ -992,6 +992,7 @@ function viewSettings() {
     <div class="stack">
       ${stepper('Typical cycle length', 'cycleLength', p.cycleLength, 'days')}
       ${stepper('Typical period length', 'periodLength', p.periodLength, 'days')}
+      ${stepper('Daily water goal', 'waterGoal', p.waterGoal || 8, 'glasses')}
     </div>
     <p class="small muted">Used until you've logged enough periods for FlowNourish to learn your averages.</p>
     <h3>Top symptoms (up to 3)</h3>
@@ -1486,8 +1487,8 @@ const ACT = {
   theme(el) { S.profile.theme = el.dataset.v; save(); render(); },
   step(el) {
     const f = el.dataset.f;
-    const lim = f === 'cycleLength' ? [21, 45] : [2, 10];
-    S.profile[f] = Math.min(lim[1], Math.max(lim[0], S.profile[f] + Number(el.dataset.d)));
+    const lim = { cycleLength: [21, 45], periodLength: [2, 10], waterGoal: [4, 16] }[f] || [2, 10];
+    S.profile[f] = Math.min(lim[1], Math.max(lim[0], (S.profile[f] || lim[0]) + Number(el.dataset.d)));
     save(); render();
   },
   topSym(el) {
