@@ -975,6 +975,7 @@ function resultCard(r, date) {
   const meal = ui.check.meal || defaultMeal(r);
   return `<section class="card result ${r.verdict}" id="result" aria-live="polite" tabindex="-1">
     <div class="result-head"><div><h2>${esc(r.title)}</h2>${single && single.region ? `<div class="muted small">${esc(single.region)}</div>` : ''}</div>${verdictBadge(r.verdict)}</div>
+    ${nutrientPills(r)}
     ${r.corrected ? `<p class="small muted" style="margin:8px 0 0">Showing results for ${esc(r.title)}. You searched “${esc(r.corrected)}”.</p>` : ''}
     ${r.unknown ? `<p class="note" style="margin-top:12px">We don't have “${esc(r.query)}” in our food list yet. Try a simpler name, such as “rice” or “chicken soup”, or log it anyway to track how it affects you.</p>
       ${r.suggest && r.suggest.length ? `<p class="small muted" style="margin:10px 0 6px">Did you mean</p><div class="chips">${r.suggest.map(f => `<button class="chip sm" data-act="check" data-q="${esc(f.n)}">${esc(f.n)}</button>`).join('')}</div>` : ''}` : ''}
@@ -1013,6 +1014,13 @@ function addToDiary(r, date, meal, photo = null) {
   };
   getDay(date, true).foods.push(entry);
   return entry;
+}
+
+const NUTRIENT_NAMES = { mag: 'Magnesium', iron: 'Iron', omega3: 'Omega-3', potassium: 'Potassium', calcium: 'Calcium',
+  b6: 'Vitamin B6', fiber: 'Fibre', protein: 'Protein', probiotic: 'Probiotics', hydrating: 'Hydrating', antiinf: 'Anti-inflammatory' };
+function nutrientPills(r) {
+  const names = r.tags.filter(t => NUTRIENT_NAMES[t]).map(t => NUTRIENT_NAMES[t]);
+  return names.length ? `<div class="pill-list" style="margin-top:10px" aria-label="Good for you">${names.map(n => `<span class="pill safe">${esc(n)}</span>`).join('')}</div>` : '';
 }
 
 function defaultMeal(r) {
