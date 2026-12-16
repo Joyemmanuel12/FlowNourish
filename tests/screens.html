@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>FlowNourish screens</title>
+  <style>
+    body { margin: 0; padding: 12px; background: #3b3438; font: 14px system-ui, sans-serif; color: #fff; }
+    .grid { display: flex; flex-wrap: wrap; gap: 12px; }
+    figure { margin: 0; }
+    figcaption { margin: 0 0 6px; font-weight: 700; }
+    iframe { width: 390px; height: 1100px; border: 0; border-radius: 12px; background: #fff; }
+  </style>
+</head>
+<body>
+<!-- Visual review: fills a separate "screens" data set with sample logs and shows each screen at phone width.
+     Add ?dark to see dark mode. Your real data is never touched. -->
+<div class="grid" id="grid"></div>
+<script>
+const NS = 'flownourish.v1.screens';
+const pad = n => String(n).padStart(2, '0');
+const iso = d => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+const ago = n => { const d = new Date(); d.setDate(d.getDate() - n); return iso(d); };
+const dark = location.search.includes('dark');
+
+function sampleState() {
+  const days = {};
+  const food = (name, verdict, tags, keys) => ({ id: Math.random().toString(36).slice(2), name, names: [name], keys: keys || [name.toLowerCase()], verdict, tags, meal: 'Lunch' });
+  const periods = [];
+  [86, 58, 30].forEach((start, k) => {
+    const end = start - 4;
+    periods.push({ start: ago(start), end: ago(end) });
+    for (let i = 0; i < 5; i++) {
+      const ginger = i % 2 === 0;
+      days[ago(start - i)] = {
+        flow: ['heavy', 'heavy', 'medium', 'light', 'spotting'][i], clots: i === 0, checked: true,
+        sym: { cramps: Math.max(1, (ginger ? 2 : 4) - (k === 2 ? 1 : 0)), bloating: i < 2 ? 4 : 2, fatigue: 3 - Math.floor(i / 2) },
+        foods: [ginger ? food('Ginger tea', 'great', ['antiinf', 'warm', 'hydrating', 'debloat']) : food('Coffee', 'avoid', ['caffeine']),
+          ...(i < 2 ? [food('Chips', 'avoid', ['sodium', 'fried', 'processed'])] : [food('Lentil soup', 'great', ['iron', 'mag', 'fiber', 'protein', 'warm'])])],
+        water: 5 + i, remedies: ginger ? ['Heat pad'] : [], note: i === 0 ? 'Heavy first day, stayed home.' : '',
+      };
+    }
+  });
+  periods.push({ start: ago(1), end: null });
+  days[ago(1)] = { flow: 'heavy', clots: false, checked: true, sym: { cramps: 4, bloating: 3 }, foods: [food('Ginger tea', 'great', ['antiinf', 'warm'])], water: 6, remedies: ['Heat pad'] };
+  days[ago(0)] = { flow: 'medium', clots: false, checked: true, sym: { cramps: 3, bloating: 2, fatigue: 2 },
+    foods: [food('Oatmeal', 'great', ['mag', 'iron', 'fiber', 'warm']), food('Jollof rice', 'moderate', ['spicy', 'refined', 'potassium'])], water: 4, remedies: [] };
+  const wrapups = {};
+  periods.filter(p => p.end).forEach((p, i) => { wrapups[p.start] = { generatedAt: p.end, seen: i < 2 }; });
+  return {
+    version: 1,
+    profile: { onboarded: true, cycleLength: 28, periodLength: 5, topSymptoms: ['cramps', 'bloating', 'fatigue'], theme: dark ? 'dark' : 'light',
+      reminders: { enabled: false, time: '20:00' }, lastReminder: null, waterGoal: 8 },
+    periods, days, wrapups,
+    personal: { 'ginger tea': { status: 'safe', name: 'Ginger tea', auto: true, reason: 'On days you had ginger tea, your cramps averaged 2/5, compared with 4/5 on other days.' },
+      coffee: { status: 'trigger', name: 'Coffee', auto: true, reason: 'On days you had coffee, your cramps averaged 4/5, compared with 2/5 on other days.' } },
+    stats: { checks: { [ago(0)]: 3 }, recent: ['Ginger tea', 'Jollof rice', 'Iced coffee'] },
+  };
+}
+
+localStorage.setItem(NS, JSON.stringify(sampleState()));
+localStorage.removeItem(NS + '.enc');
+
+const screens = [
+  ['Today', '#today'], ['Food check', '#check', w => w.eval("runCheck('spicy red meat dish and a caffeinated soda')")],
+  ['Calendar', '#calendar'], ['Insights', '#insights'], ['Settings', '#settings'],
+  ['Cycle Wrap-Up', '#insights', w => w.eval("openSheet({ type: 'wrap', start: sortedPeriods().filter(p => p.end).pop().start })")],
+];
+const grid = document.getElementById('grid');
+screens.forEach(([name, hash, after]) => {
+  const fig = document.createElement('figure');
+  fig.innerHTML = `<figcaption>${name}</figcaption>`;
+  const f = document.createElement('iframe');
+  f.title = name;
+  f.src = `../index.html?ns=screens${hash}`;
+  if (after) f.onload = () => setTimeout(() => after(f.contentWindow), 200);
+  fig.appendChild(f);
+  grid.appendChild(fig);
+});
+</script>
+</body>
+</html>
