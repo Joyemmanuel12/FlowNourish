@@ -1,15 +1,43 @@
 # FlowNourish
 
-A mobile-first app that tracks your menstrual cycle and symptoms and gives period nutrition guidance. It installs as a Progressive Web App (PWA). This build covers the Phase 1 (MVP) scope of `FlowNourish_PRD.pdf`, plus a few Phase 2 and 3 features.
+A mobile-first app that tracks your menstrual cycle and symptoms and gives period nutrition guidance. It runs in the browser and installs as a Progressive Web App (PWA). Everything stays on your device.
+
+![FlowNourish screens: Today, Food check, Calendar, Insights, Settings and Cycle Wrap-Up](docs/screens.png)
+
+## Features
+
+**Track**
+- Period calendar with predictions learned from your own cycles, shaded by flow intensity.
+- Daily flow (Spotting to Heavy), clots, and nine symptoms rated 1–5 with one tap.
+- Water intake, remedies (heat pad, pain reliever, rest and more) and free-text notes.
+- "Same as yesterday", undo, and a logging streak.
+
+**Can I eat this?**
+- Type or say any food or drink. You get **Great choice**, **Eat in moderation** or **Best to avoid today**, with the reasons.
+- 213 foods, including West African, Caribbean, South Asian, East Asian, Latin American, Middle Eastern and East African dishes.
+- Meals are split into their foods. Describing words ("fried", "decaf") and small typos are understood.
+- Swaps for anything flagged, portion tips, and relief ideas for today's strongest symptoms.
+- Verdicts adapt to today's symptoms and to your personal safe and trigger list.
+- Explore foods that help each symptom, or browse by cuisine. Log your favourites with one tap.
+
+**Cycle Wrap-Up and Insights**
+- After each period: cramps by day, symptom averages compared with last period, what helped, what made things worse, remedies, hydration and notes.
+- Your safe and trigger list updates automatically from these patterns.
+- Trends per symptom across cycles, cycle history, and a printable **health summary for your doctor**.
+
+**Private and accessible**
+- No account and no network requests. Optional passcode encryption (AES-GCM), auto-lock, JSON backup and CSV export.
+- Light and dark themes, high contrast, text size, large tap targets, keyboard and screen reader support.
+- Works offline, can be installed to the home screen, and has optional reminders.
 
 ## Run it
 
 - **Quickest:** double-click `index.html`. Everything works, but offline mode and installing it as an app don't.
-- **Full PWA (offline mode and "Install app"):**
+- **Full PWA:**
   ```powershell
   powershell -ExecutionPolicy Bypass -File serve.ps1
   ```
-  Then open http://localhost:8080. On a phone, deploy the folder to any static HTTPS host, such as GitHub Pages or Netlify.
+  Then open http://localhost:8080. To use it on a phone, put the folder on any static HTTPS host, such as GitHub Pages or Netlify.
 
 There's no build step and there are no dependencies.
 
@@ -19,40 +47,30 @@ There's no build step and there are no dependencies.
 powershell -ExecutionPolicy Bypass -File tests\run.ps1
 ```
 
-The runner starts the local server if it isn't running, then opens both test pages in headless Edge (or Chrome):
+The runner starts the local server if needed and runs both suites in headless Edge (or Chrome):
 
-- `tests/unit.html` checks the verdict engine, query parsing, cycle predictions and the Cycle Wrap-Up maths.
-- `tests/e2e.html` clicks through the real app: onboarding, logging, food checks, the calendar, the passcode lock and offline caching.
+- `tests/unit.html` covers the verdict engine, search parsing, cycle predictions, the Wrap-Up maths, backups and data migration.
+- `tests/e2e.html` clicks through the real app: onboarding, logging, food checks, the calendar, the Wrap-Up, settings, the passcode lock and offline caching.
 
-Tests keep their data separate through the `?ns=` parameter, so they never touch your real logs.
+`tests/screens.html` fills a separate data set with sample logs and shows every screen side by side for visual review. Tests use the `?ns=` parameter to keep their own data, so they never touch your real logs.
 
 ## Files
 
 | File | Purpose |
 |---|---|
 | `index.html` | App shell |
-| `app.js` | State, cycle logic, verdict engine, Cycle Wrap-Up, UI and events |
-| `data.js` | Nutrition tag weights, about 150 foods (including regional dishes), swap rules, symptoms |
-| `styles.css` | Light and dark themes, high contrast, large tap targets |
+| `app.js` | State, cycle logic, verdict engine, Cycle Wrap-Up, views and actions |
+| `data.js` | Nutrition tag weights, foods, swaps, relief ideas, phase tips, symptoms and remedies |
+| `styles.css` | Themes, layout and components |
 | `sw.js`, `manifest.webmanifest`, `icon.svg` | PWA files |
 | `serve.ps1` | Small local web server |
-
-## How the food verdict works
-
-Each food has nutrition tags such as `mag`, `iron`, `omega3`, `caffeine`, `sodium` and `fried`, and each tag has a weight in `data.js`. A score of 2 or more is **Great choice**. A score of −1.5 or less is **Best to avoid today**. Anything in between is **Eat in moderation**. The verdict then adjusts for:
-
-- **Today's symptoms.** For example, nausea or diarrhoea makes fried, spicy or dairy foods more likely to be marked "avoid".
-- **Your personal safe and trigger list.**
-
-A search like "spicy red meat dish and coke" is split into its foods, and each food gets its own verdict.
-
-## Privacy
-
-All data stays in `localStorage` on the device. There's no account and nothing is sent over the network. An optional passcode encrypts the data (AES-GCM, key derived with PBKDF2). You can export your data to JSON, import it, or delete everything.
+| `docs/verdict-rules.md` | How food verdicts are calculated |
 
 ## Not yet built (needs a backend or AI service)
 
-- Photo recognition. You can take a photo, but you type what's in it.
+- Photo recognition. You can attach a photo, but you type what's in it.
 - SMS reminders.
-- End-to-end encrypted cloud sync.
+- Encrypted cloud sync.
 - Wearable integration.
+
+FlowNourish is for information only. It is not medical advice.
