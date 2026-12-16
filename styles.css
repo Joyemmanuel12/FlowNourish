@@ -232,6 +232,8 @@ input:focus, select:focus { border-color: var(--brand); outline: none; }
 .stat b { display: block; font-size: 24px; }
 .stat span { font-size: 13px; color: var(--text-2); }
 
+.streak-num { font-size: 32px; font-weight: 900; color: var(--brand); min-width: 56px; height: 56px; border-radius: 50%; background: var(--brand-soft); display: inline-flex; align-items: center; justify-content: center; }
+
 /* Cycle history table */
 .history { width: 100%; border-collapse: collapse; font-size: 15px; }
 .history th { text-align: left; color: var(--text-2); font-size: 13px; font-weight: 700; padding: 6px 4px; border-bottom: 1px solid var(--border); }

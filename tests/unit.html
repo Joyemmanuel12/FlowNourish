@@ -197,6 +197,16 @@ group('wrap-up summary text', () => {
   ok('summary lists symptoms', /Symptoms \(average \/ peak\)/.test(text));
 });
 
+group('logging streak', () => {
+  const saved = S.days;
+  S.days = {};
+  [0, 1, 2].forEach(i => { getDay(addDays(today(), -i), true).checked = true; });
+  ok('three logged days make a streak of 3', loggingStreak() === 3, loggingStreak());
+  delete S.days[today()];
+  ok('streak still counts from yesterday', loggingStreak() === 2, loggingStreak());
+  S.days = saved;
+});
+
 ok('no runtime errors', __errors.length === 0, __errors);
 document.getElementById('out').textContent = `RESULT ${pass} passed, ${fail} failed\n` + results.join('\n');
 }

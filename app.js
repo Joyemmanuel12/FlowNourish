@@ -987,6 +987,12 @@ function viewInsights() {
   const info = cycleInfo();
   const parts = [];
 
+  const streak = loggingStreak();
+  if (streak >= 2) {
+    parts.push(`<section class="card streak"><div class="row between"><div><h2 style="margin:0">${streak}-day logging streak</h2>
+      <p class="small muted" style="margin:4px 0 0">Every check-in makes your patterns clearer.</p></div><span class="streak-num" aria-hidden="true">${streak}</span></div></section>`);
+  }
+
   // This period's engagement
   if (info.inPeriod) {
     const days = range(info.period.start, t);
@@ -1040,6 +1046,16 @@ function viewInsights() {
   parts.push(personalListCard());
   parts.push(disclaimer());
   return parts.join('');
+}
+
+// Consecutive days with a check-in or a logged food, counting back from today (or yesterday).
+function loggingStreak() {
+  const logged = iso => { const d = S.days[iso]; return !!(d && (d.checked || (d.foods && d.foods.length) || d.water)); };
+  let day = today();
+  if (!logged(day)) day = addDays(day, -1);
+  let n = 0;
+  while (logged(day) && n < 3650) { n++; day = addDays(day, -1); }
+  return n;
 }
 
 function trendSentence(trend, label = 'cramps') {
