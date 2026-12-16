@@ -8,6 +8,11 @@
   "orientation": "portrait",
   "background_color": "#fbf7f8",
   "theme_color": "#8a1538",
+  "shortcuts": [
+    { "name": "Can I eat this?", "short_name": "Check food", "url": "./index.html#check", "icons": [{ "src": "icon.svg", "sizes": "any" }] },
+    { "name": "Log today's symptoms", "short_name": "Today", "url": "./index.html#today", "icons": [{ "src": "icon.svg", "sizes": "any" }] },
+    { "name": "Calendar", "short_name": "Calendar", "url": "./index.html#calendar", "icons": [{ "src": "icon.svg", "sizes": "any" }] }
+  ],
   "icons": [
     { "src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }
   ]
