@@ -120,13 +120,18 @@ function parseQuery(text) {
 
   let rest = ` ${q} `;
   const found = []; // { food, pos } so components keep the order they were typed in
-  const add = (food, pos) => { if (!found.some(x => x.food === food)) found.push({ food, pos }); };
+  const add = (food, pos, term) => { if (!found.some(x => x.food === food)) found.push({ food, pos, term }); };
   for (const { term, food } of TERMS) {
     const pat = ` ${term} `;
     if (rest.includes(pat)) {
-      add(food, ` ${q} `.indexOf(pat));
+      add(food, ` ${q} `.indexOf(pat), term);
       rest = rest.split(pat).join(' | ');
     }
+  }
+  // "decaf black tea": "decaf" is a describing word here, not the food Decaf coffee.
+  const isWord = x => x.term && (x.term in REMOVERS || x.term in MODIFIERS);
+  if (found.length > 1 && found.some(x => !isWord(x))) {
+    for (let i = found.length - 1; i >= 0; i--) if (isWord(found[i])) found.splice(i, 1);
   }
   rest.split(/[\s|]+/).filter(w => w.length > 2).forEach(w => {
     const f = FOOD_BY_TERM.get(singular(w));
