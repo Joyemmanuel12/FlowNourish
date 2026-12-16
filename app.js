@@ -1135,6 +1135,7 @@ function render() {
   }
   const [title, fn] = VIEWS[ui.view] || VIEWS.today;
   document.title = `${title} · FlowNourish`;
+  if (location.hash.slice(1) !== ui.view) history.replaceState(history.state, '', '#' + ui.view);
   app.innerHTML = `<header class="topbar"><div class="logo">${ICONS.logo}<span>FlowNourish</span></div><span class="sub">${title}</span></header><main id="main">${fn()}</main>`;
   const unseen = Object.values(S.wrapups).some(w => !w.seen);
   nav.hidden = false;
@@ -1178,6 +1179,25 @@ function toast(msg) {
   clearTimeout(toastTimer);
   toastTimer = setTimeout(() => { el.hidden = true; }, 2800);
 }
+
+/* ---------------- Navigation ---------------- */
+// Each view has its own address (#today, #check...), so the browser back button works.
+let ignorePop = false;
+function go(view) {
+  ui.view = view;
+  ui.sheet = null;
+  if (view !== 'check') ui.check.date = null;
+  if (location.hash !== '#' + view) history.pushState(null, '', '#' + view);
+  render();
+  window.scrollTo(0, 0);
+}
+window.addEventListener('popstate', () => {
+  if (ignorePop) { ignorePop = false; return; }
+  if (ui.locked || !S.profile.onboarded) return;
+  if (ui.sheet) { ui.sheet = null; render(); return; }
+  const v = location.hash.slice(1);
+  if (VIEWS[v] && v !== ui.view) { ui.view = v; render(); window.scrollTo(0, 0); }
+});
 
 /* ---------------- Actions ---------------- */
 let recognizer = null;
@@ -1258,7 +1278,7 @@ function afterDataChange(msg) {
 }
 
 const ACT = {
-  nav(el) { ui.view = el.dataset.v; ui.sheet = null; if (ui.view !== 'check') ui.check.date = null; render(); window.scrollTo(0, 0); },
+  nav(el) { go(el.dataset.v); },
   flow(el) {
     const { iso, v } = el.dataset;
     const d = getDay(iso, true);
@@ -1529,6 +1549,8 @@ function afterLoad() {
 }
 
 function init() {
+  const startView = location.hash.slice(1);
+  if (VIEWS[startView]) ui.view = startView;
   if (localStorage.getItem(ENC) && canEncrypt) { ui.locked = true; render(); return; }
   try { S = hydrate(JSON.parse(localStorage.getItem(STORE) || 'null')); } catch (err) { S = defaultState(); }
   afterLoad();
