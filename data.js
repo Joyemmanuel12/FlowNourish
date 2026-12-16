@@ -344,6 +344,13 @@ const FLOWS = [
   { id: 'heavy',    label: 'Heavy' },
 ];
 
+// Food focus for each phase outside the period. Phases are estimates from the cycle length.
+const PHASE_TIPS = {
+  Follicular: { text: 'Energy usually rises after your period. Rebuild iron with leafy greens, beans and protein.', foods: ['Spinach', 'Lentils', 'Eggs', 'Quinoa'] },
+  Ovulatory: { text: 'A good time for fibre and colourful fruit and vegetables.', foods: ['Berries', 'Broccoli', 'Grilled salmon', 'Salad'] },
+  Luteal: { text: 'PMS often starts here. Magnesium and vitamin B6 can help with mood and bloating, so go easy on salt and sugar.', foods: ['Pumpkin seeds', 'Banana', 'Dark chocolate', 'Chickpeas'] },
+};
+
 // What tends to help each symptom: foods to check plus one practical tip.
 const RELIEF = {
   cramps: { foods: ['Ginger tea', 'Banana', 'Pumpkin seeds', 'Grilled salmon'], tip: 'Warmth helps. Try a heat pad on your lower belly and a warm drink.' },
