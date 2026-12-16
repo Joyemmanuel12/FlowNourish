@@ -1110,6 +1110,8 @@ function viewSettings() {
     <button class="btn block" data-act="install">Install FlowNourish</button></section>` : ''}
   <section class="card"><h2>Appearance</h2>
     <div class="chips" role="group" aria-label="Theme">${[['system', 'Match device'], ['light', 'Light'], ['dark', 'Dark']].map(([v, l]) => `<button class="chip" id="theme-${v}" data-act="theme" data-v="${v}" aria-pressed="${p.theme === v}">${l}</button>`).join('')}</div>
+    <div class="row between" style="margin-top:12px"><span>High contrast</span>
+      <button class="chip" id="contrast-toggle" data-act="toggleContrast" aria-pressed="${!!p.highContrast}">${p.highContrast ? 'On' : 'Off'}</button></div>
     <h3>Text size</h3>
     <div class="chips" role="group" aria-label="Text size">${[['normal', 'Normal'], ['large', 'Large'], ['xl', 'Extra large']].map(([v, l]) => `<button class="chip" id="text-${v}" data-act="textSize" data-v="${v}" aria-pressed="${(p.textSize || 'normal') === v}">${l}</button>`).join('')}</div>
   </section>
@@ -1300,6 +1302,7 @@ function applyTheme() {
   const dark = t === 'dark' || (t === 'system' && window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches);
   document.documentElement.dataset.theme = dark ? 'dark' : 'light';
   document.documentElement.dataset.text = S.profile.textSize || 'normal';
+  document.documentElement.dataset.contrast = S.profile.highContrast ? 'high' : 'normal';
   const meta = document.querySelector('meta[name="theme-color"]');
   if (meta) meta.content = dark ? '#120c0e' : '#8a1538';
 }
@@ -1676,6 +1679,7 @@ const ACT = {
     window.print();
   },
   dismissReminder() { ui.reminderBanner = false; render(); },
+  toggleContrast() { S.profile.highContrast = !S.profile.highContrast; save(); render(); },
   textSize(el) { S.profile.textSize = el.dataset.v; save(); render(); },
   theme(el) { S.profile.theme = el.dataset.v; save(); render(); },
   step(el) {

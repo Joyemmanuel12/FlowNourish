@@ -54,6 +54,10 @@
   color-scheme: dark;
 }
 
+html[data-contrast="high"] { --text-2: var(--text); --border: #6b5a60; --surface-2: #efe4e8; }
+html[data-contrast="high"][data-theme="dark"] { --border: #a8949b; --surface-2: #33262b; }
+html[data-contrast="high"] .chip, html[data-contrast="high"] .sev button, html[data-contrast="high"] .card { border-width: 2px; }
+
 * { box-sizing: border-box; }
 html, body { margin: 0; padding: 0; }
 body {
