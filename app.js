@@ -1139,6 +1139,7 @@ function viewSettings() {
          <p class="small muted">If you forget your passcode, your data can't be recovered.</p>`) : ''}
   </section>
   <section class="card"><h2>Your data</h2>
+    <p class="small muted" style="margin-top:0">Using about ${Math.max(1, Math.round(((localStorage.getItem(STORE) || '').length + (localStorage.getItem(ENC) || '').length) / 1024))} KB on this device.</p>
     <div class="stack">
       <button class="btn secondary block" data-act="export">Export my data (JSON)</button>
       <button class="btn ghost block" data-act="exportCsv">Export daily log (CSV for spreadsheets)</button>
