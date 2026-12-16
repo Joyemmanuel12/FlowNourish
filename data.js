@@ -270,6 +270,17 @@ const FOODS = [
   { n: 'Fish stew', a: ['tilapia stew', 'fish curry', 'samaki'], t: 'omega3 protein warm', r: 'East African' },
   { n: 'Kachumbari', a: ['tomato onion salad', 'pico de gallo'], t: 'hydrating antiinf fiber', r: 'East African' },
   { n: 'Shiro', a: ['shiro wat'], t: 'iron protein spicy warm', r: 'Ethiopian / Eritrean' },
+
+  // More drinks
+  { n: 'Kombucha', a: [], t: 'probiotic carbonated natsugar lowcaffeine' },
+  { n: 'Decaf coffee', a: ['decaf', 'decaffeinated coffee', 'decaf latte'], t: 'warm' },
+  { n: 'Protein shake', a: ['protein smoothie', 'whey shake'], t: 'protein processed' },
+  { n: 'Sports drink', a: ['gatorade', 'powerade', 'lucozade'], t: 'sugar sodium processed' },
+  { n: 'Chocolate milk', a: ['milkshake chocolate'], t: 'sugar dairy calcium' },
+  { n: 'Lemonade', a: [], t: 'sugar hydrating' },
+  { n: 'Iced tea', a: ['sweet tea', 'bottled iced tea'], t: 'lowcaffeine sugar' },
+  { n: 'Ginger turmeric shot', a: ['ginger shot', 'turmeric shot', 'wellness shot'], t: 'antiinf debloat' , f: 'great' },
+  { n: 'Electrolyte water', a: ['oral rehydration', 'ors', 'electrolytes'], t: 'hydrating potassium mag' },
 ];
 
 // Words that change how a dish is judged, wherever they appear in a search.
