@@ -149,10 +149,24 @@ async function run() {
   click('#nav-insights');
   ok('insights renders', /Cycle Wrap-Ups/.test($('main').textContent));
 
+  // Health summary, explore and settings extras
+  click('#open-report');
+  ok('health summary opens', /Health summary/.test($('.sheet').textContent));
+  click('.sheet [data-act="closeSheet"]');
+  click('#nav-check');
+  ok('explore card shown before a search', !!$('#explore-h'));
+  click('#explore-bloating');
+  ok('explore switches symptom', /Peppermint tea/.test($('#explore-h').parentElement.textContent));
+
   // Settings: theme, reminders, passcode lock
   click('#nav-settings');
   click('#theme-dark');
   ok('dark theme applied', D().documentElement.dataset.theme === 'dark');
+  click('#text-large');
+  ok('text size applied', D().documentElement.dataset.text === 'large');
+  click('#text-normal');
+  click('#week-0');
+  ok('week start saved', S().profile.weekStart === 0);
   click('#st-cycleLength-p');
   ok('stepper works', S().profile.cycleLength === 31);
   $('#pin-new').value = '4321';
