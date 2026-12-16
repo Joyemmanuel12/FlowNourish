@@ -1112,6 +1112,8 @@ function viewSettings() {
     <div class="chips" role="group" aria-label="Theme">${[['system', 'Match device'], ['light', 'Light'], ['dark', 'Dark']].map(([v, l]) => `<button class="chip" id="theme-${v}" data-act="theme" data-v="${v}" aria-pressed="${p.theme === v}">${l}</button>`).join('')}</div>
     <div class="row between" style="margin-top:12px"><span>High contrast</span>
       <button class="chip" id="contrast-toggle" data-act="toggleContrast" aria-pressed="${!!p.highContrast}">${p.highContrast ? 'On' : 'Off'}</button></div>
+    ${navigator.vibrate ? `<div class="row between" style="margin-top:12px"><span>Vibrate on tap</span>
+      <button class="chip" id="haptics-toggle" data-act="toggleHaptics" aria-pressed="${p.haptics !== false}">${p.haptics !== false ? 'On' : 'Off'}</button></div>` : ''}
     <h3>Text size</h3>
     <div class="chips" role="group" aria-label="Text size">${[['normal', 'Normal'], ['large', 'Large'], ['xl', 'Extra large']].map(([v, l]) => `<button class="chip" id="text-${v}" data-act="textSize" data-v="${v}" aria-pressed="${(p.textSize || 'normal') === v}">${l}</button>`).join('')}</div>
   </section>
@@ -1679,6 +1681,7 @@ const ACT = {
     window.print();
   },
   dismissReminder() { ui.reminderBanner = false; render(); },
+  toggleHaptics() { S.profile.haptics = S.profile.haptics === false; save(); render(); },
   toggleContrast() { S.profile.highContrast = !S.profile.highContrast; save(); render(); },
   textSize(el) { S.profile.textSize = el.dataset.v; save(); render(); },
   theme(el) { S.profile.theme = el.dataset.v; save(); render(); },
