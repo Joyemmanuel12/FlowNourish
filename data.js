@@ -281,6 +281,15 @@ const FOODS = [
   { n: 'Iced tea', a: ['sweet tea', 'bottled iced tea'], t: 'lowcaffeine sugar' },
   { n: 'Ginger turmeric shot', a: ['ginger shot', 'turmeric shot', 'wellness shot'], t: 'antiinf debloat' , f: 'great' },
   { n: 'Electrolyte water', a: ['oral rehydration', 'ors', 'electrolytes'], t: 'hydrating potassium mag' },
+
+  // Breakfast foods
+  { n: 'Breakfast cereal', a: ['cereal', 'corn flakes', 'frosted flakes', 'cheerios'], t: 'sugar refined processed' },
+  { n: 'Granola', a: ['granola bar'], t: 'mag fiber natsugar' },
+  { n: 'Pancakes', a: ['pancake', 'crepes', 'french toast'], t: 'refined sugar' },
+  { n: 'Avocado toast', a: [], t: 'potassium mag fiber' },
+  { n: 'Chia pudding', a: ['chia seed pudding'], t: 'omega3 mag fiber' },
+  { n: 'Muesli', a: ['bircher muesli'], t: 'mag fiber iron' },
+  { n: 'Waffles', a: ['waffle'], t: 'refined sugar satfat' },
 ];
 
 // Words that change how a dish is judged, wherever they appear in a search.
