@@ -1381,8 +1381,11 @@ const ACT = {
   delFood(el) {
     const d = getDay(el.dataset.iso);
     if (!d) return;
-    d.foods = d.foods.filter(f => f.id !== el.dataset.id);
+    const i = d.foods.findIndex(f => f.id === el.dataset.id);
+    if (i < 0) return;
+    const [removed] = d.foods.splice(i, 1);
     save(); render();
+    toast(`Removed ${removed.name}.`, { label: 'Undo', run: () => { d.foods.splice(i, 0, removed); save(); render(); } });
   },
   mark(el) {
     S.personal[el.dataset.key] = { status: el.dataset.status, name: el.dataset.name, auto: false, reason: el.dataset.status === 'safe' ? 'you marked this as working well for you.' : 'you marked this as a personal trigger.' };
