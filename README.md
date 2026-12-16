@@ -13,6 +13,19 @@ A mobile-first app that tracks your menstrual cycle and symptoms and gives perio
 
 There's no build step and there are no dependencies.
 
+## Tests
+
+```powershell
+powershell -ExecutionPolicy Bypass -File tests\run.ps1
+```
+
+The runner starts the local server if it isn't running, then opens both test pages in headless Edge (or Chrome):
+
+- `tests/unit.html` checks the verdict engine, query parsing, cycle predictions and the Cycle Wrap-Up maths.
+- `tests/e2e.html` clicks through the real app: onboarding, logging, food checks, the calendar, the passcode lock and offline caching.
+
+Tests keep their data separate through the `?ns=` parameter, so they never touch your real logs.
+
 ## Files
 
 | File | Purpose |
