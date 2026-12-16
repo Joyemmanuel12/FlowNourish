@@ -1106,6 +1106,8 @@ function viewSettings() {
   const remindersOn = p.reminders.enabled;
   const perm = 'Notification' in window ? Notification.permission : 'unsupported';
   return `
+  ${installPrompt ? `<section class="card"><h2>Install the app</h2><p class="small" style="margin-top:0">Add FlowNourish to your home screen. It opens full screen and works offline.</p>
+    <button class="btn block" data-act="install">Install FlowNourish</button></section>` : ''}
   <section class="card"><h2>Appearance</h2>
     <div class="chips" role="group" aria-label="Theme">${[['system', 'Match device'], ['light', 'Light'], ['dark', 'Dark']].map(([v, l]) => `<button class="chip" id="theme-${v}" data-act="theme" data-v="${v}" aria-pressed="${p.theme === v}">${l}</button>`).join('')}</div>
   </section>
@@ -1372,6 +1374,15 @@ function toast(msg, action) {
   clearTimeout(toastTimer);
   toastTimer = setTimeout(() => { el.hidden = true; }, action ? 6000 : 2800);
 }
+
+/* ---------------- Install ---------------- */
+let installPrompt = null;
+window.addEventListener('beforeinstallprompt', e => {
+  e.preventDefault();
+  installPrompt = e;
+  if (ui.view === 'settings' && S.profile.onboarded) render();
+});
+window.addEventListener('appinstalled', () => { installPrompt = null; toast('FlowNourish is on your home screen.'); });
 
 /* ---------------- Navigation ---------------- */
 // Each view has its own address (#today, #check...), so the browser back button works.
@@ -1684,6 +1695,13 @@ const ACT = {
     save(); render();
   },
   export() { download(`flownourish-backup-${today()}.json`, JSON.stringify(S, null, 2)); },
+  async install() {
+    if (!installPrompt) return;
+    installPrompt.prompt();
+    try { await installPrompt.userChoice; } catch (e) { /* dismissed */ }
+    installPrompt = null;
+    render();
+  },
   exportCsv() { download(`flownourish-log-${today()}.csv`, toCsv(), 'text/csv'); },
   import() { const i = document.getElementById('import-input'); if (i) i.click(); },
   wipe() { if (confirm('Delete all FlowNourish data on this device? This cannot be undone.')) { wipeAll(); toast('All data deleted.'); } },
