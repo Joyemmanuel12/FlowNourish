@@ -999,14 +999,18 @@ function viewInsights() {
   }
 
   // Trend across cycles (single series, so no legend)
+  const metric = SYMPTOMS.find(s => s.id === ui.trendMetric) || SYMPTOMS[0];
+  const label = metric.label.toLowerCase();
   const done = sortedPeriods().filter(p => p.end).slice(-6);
   const trend = done.map(p => {
-    const vals = range(p.start, p.end).map(d => S.days[d]).filter(d => d && d.checked).map(d => (d.sym || {}).cramps || 0);
+    const vals = range(p.start, p.end).map(d => S.days[d]).filter(d => d && d.checked).map(d => (d.sym || {})[metric.id] || 0);
     return { p, v: avg(vals) };
   }).filter(x => x.v != null);
   if (trend.length >= 2) {
-    parts.push(`<section class="card"><h2>Average cramp severity per period</h2>${barChart(trend.map(x => ({ v: x.v, label: fmtShort(x.p.start), title: `Period starting ${fmt(x.p.start)}: average cramps ${r1(x.v)} out of 5` })))}
-      <p class="small muted">${trendSentence(trend)}</p></section>`);
+    parts.push(`<section class="card"><h2>Average per period</h2>
+      <div class="chips" role="group" aria-label="Symptom to show">${['cramps', 'bloating', 'backPain', 'fatigue', 'headache', 'mood'].map(id => `<button class="chip sm" id="trend-${id}" data-act="trendMetric" data-v="${id}" aria-pressed="${metric.id === id}">${esc(symName(id))}</button>`).join('')}</div>
+      ${barChart(trend.map(x => ({ v: x.v, label: fmtShort(x.p.start), title: `Period starting ${fmt(x.p.start)}: average ${label} ${r1(x.v)} out of 5` })))}
+      <p class="small muted">${trendSentence(trend, label)}</p></section>`);
   }
 
   // Wrap-ups
@@ -1025,11 +1029,11 @@ function viewInsights() {
   return parts.join('');
 }
 
-function trendSentence(trend) {
+function trendSentence(trend, label = 'cramps') {
   const first = trend[0].v, last = trend[trend.length - 1].v;
-  if (last < first - 0.4) return `Your average cramps went from ${r1(first)}/5 to ${r1(last)}/5 over ${trend.length} periods.`;
-  if (last > first + 0.4) return `Your average cramps rose from ${r1(first)}/5 to ${r1(last)}/5. Consider sharing this with your doctor.`;
-  return `Your average cramps have stayed around ${r1(last)}/5.`;
+  if (last < first - 0.4) return `Your average ${label} went from ${r1(first)}/5 to ${r1(last)}/5 over ${trend.length} periods.`;
+  if (last > first + 0.4) return `Your average ${label} rose from ${r1(first)}/5 to ${r1(last)}/5. Consider sharing this with your doctor.`;
+  return `Your average ${label} has stayed around ${r1(last)}/5.`;
 }
 
 function personalListCard() {
@@ -1451,6 +1455,7 @@ const ACT = {
     buzz(); save(); render();
     toast("Copied yesterday's symptoms. Adjust anything that changed.");
   },
+  trendMetric(el) { ui.trendMetric = el.dataset.v; render(); },
   water(el) {
     const d = getDay(el.dataset.iso, true);
     d.water = Math.max(0, Math.min(30, (d.water || 0) + Number(el.dataset.d)));
