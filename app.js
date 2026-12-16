@@ -988,7 +988,7 @@ function resultCard(r, date) {
       <div class="chips">${r.swaps.map(n => `<button class="chip" data-act="check" data-q="${esc(n)}">${esc(n)}</button>`).join('')}</div>` : ''}
     <h3>Log it</h3>
     <div class="chips" role="group" aria-label="Meal">${MEALS.map(m => `<button class="chip sm" id="meal-${m}" data-act="meal" data-v="${m}" aria-pressed="${meal === m}">${m}</button>`).join('')}</div>
-    <div class="row" style="margin-top:12px"><button class="btn block" data-act="logFood">Log to ${date === today() ? "today's" : fmtShort(date) + ''} diary</button></div>
+    <div class="row" style="margin-top:12px"><button class="btn ghost" id="new-search" data-act="newSearch">New search</button><button class="btn" style="flex:1" data-act="logFood">Log to ${date === today() ? "today's" : fmtShort(date) + ''} diary</button></div>
     ${pKey ? `<div class="row" style="margin-top:12px">
       ${personal ? `<span class="small muted">On your ${personal.status === 'safe' ? 'safe' : 'trigger'} list.</span> <button class="chip sm" data-act="unmark" data-key="${esc(pKey)}">Remove</button>`
         : `<button class="chip sm" data-act="mark" data-status="safe" data-key="${esc(pKey)}" data-name="${esc(r.title)}">Works for me</button>
@@ -1664,6 +1664,12 @@ const ACT = {
     toast("Copied yesterday's symptoms. Adjust anything that changed.");
   },
   openReport(el) { openSheet({ type: 'report' }, el); },
+  newSearch() {
+    ui.check.result = null; ui.check.query = ''; ui.check.photo = null; ui.check.thumb = null; ui.check.meal = null;
+    render();
+    window.scrollTo(0, 0);
+    const q = document.getElementById('q'); if (q) q.focus();
+  },
   clearRecent() { S.stats.recent = []; save(); render(); toast('Recent searches cleared.'); },
   cuisine(el) { ui.cuisine = ui.cuisine === el.dataset.v ? null : el.dataset.v; render(); },
   explore(el) { ui.explore = el.dataset.v; render(); },

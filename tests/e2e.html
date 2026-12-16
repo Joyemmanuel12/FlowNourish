@@ -154,6 +154,8 @@ async function run() {
   ok('health summary opens', /Health summary/.test($('.sheet').textContent));
   click('.sheet [data-act="closeSheet"]');
   click('#nav-check');
+  click('#new-search');
+  ok('new search clears the result', !$('#result') && document.activeElement !== null);
   ok('explore card shown before a search', !!$('#explore-h'));
   click('#explore-bloating');
   ok('explore switches symptom', /Peppermint tea/.test($('#explore-h').parentElement.textContent));
