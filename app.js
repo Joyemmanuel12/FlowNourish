@@ -571,7 +571,9 @@ function computeReport(p) {
   remedyEffects.sort((a, b) => a.diff - b.diff);
 
   return { period: p, days, rows, checked, symSummary, helpful, harmful, strong, groups, mix, foodCount: allFoods.length, checks, prevCramps, crampAvg,
-    remedyEffects, prevSym };
+    remedyEffects, prevSym,
+    water: { days: rows.filter(r => r.water > 0).length, avg: avg(rows.filter(r => r.water > 0).map(r => r.water)),
+      goalDays: rows.filter(r => r.water >= (S.profile.waterGoal || 8)).length } };
 }
 
 function changeWord(now, before) {
@@ -1158,6 +1160,7 @@ function sheetWrap(start) {
     <section class="card"><h2>What may have made things worse</h2>${rep.harmful.length ? rep.harmful.map(e => `<div class="insight"><span class="mk bad" aria-hidden="true">−</span><div>${esc(effectText(e))}</div></div>`).join('') : '<p class="muted small" style="margin:0">No clear triggers found this period.</p>'}</section>
     ${rep.groups.length ? `<section class="card"><h2>Food patterns</h2>${rep.groups.map(g => `<div class="insight"><span class="mk ${g.diff < 0 ? 'good' : 'bad'}" aria-hidden="true">${g.diff < 0 ? '+' : '−'}</span>
       <div><strong>${esc(g.name)}</strong> on period day${g.onDays.length > 1 ? 's' : ''} ${g.onDays.join(', ')}: your ${esc(g.label)} averaged ${r1(g.with)}/5 on those days, compared with ${r1(g.without)}/5 on other days.</div></div>`).join('')}</section>` : ''}
+    ${rep.water.days ? `<section class="card"><h2>Hydration</h2><p style="margin:0">You averaged <strong>${r1(rep.water.avg)} glasses</strong> a day on the ${rep.water.days} day${rep.water.days === 1 ? '' : 's'} you logged water, and reached your goal on ${rep.water.goalDays}.</p></section>` : ''}
     ${rep.remedyEffects.length ? `<section class="card"><h2>Remedies that helped</h2>${rep.remedyEffects.map(e => `<div class="insight"><span class="mk good" aria-hidden="true">+</span>
       <div>On days with ${esc(e.name.toLowerCase())}, your ${esc(e.label)} averaged ${r1(e.with)}/5, compared with ${r1(e.without)}/5 on other days.</div></div>`).join('')}</section>` : ''}
     ${totalMix ? `<section class="card"><h2>Your food choices</h2><div class="stack">${['great', 'moderate', 'avoid'].map(v => `<div class="meter"><span>${VERDICTS[v].label}</span><span class="track" aria-hidden="true"><i style="width:${pct(rep.mix[v])}%"></i></span><span class="small">${pct(rep.mix[v])}%</span></div>`).join('')}</div>
