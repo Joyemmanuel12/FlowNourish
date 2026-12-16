@@ -1120,6 +1120,7 @@ function viewSettings() {
   <section class="card"><h2>Your data</h2>
     <div class="stack">
       <button class="btn secondary block" data-act="export">Export my data (JSON)</button>
+      <button class="btn ghost block" data-act="exportCsv">Export daily log (CSV for spreadsheets)</button>
       <button class="btn ghost block" data-act="import">Import data</button>
       <input type="file" id="import-input" accept="application/json,.json" hidden>
       <button class="btn danger block" data-act="wipe">Delete all data</button>
@@ -1435,6 +1436,18 @@ function download(name, text, type = 'application/json') {
   setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 500);
 }
 
+// One row per logged day, ready for a spreadsheet or a doctor.
+function toCsv() {
+  const cell = v => { const s = String(v ?? ''); return /[",\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s; };
+  const head = ['date', 'period', 'flow', 'clots', ...SYMPTOMS.map(s => s.id), 'water', 'remedies', 'foods', 'note'];
+  const rows = Object.keys(S.days).sort().map(iso => {
+    const d = S.days[iso];
+    return [iso, periodOn(iso) ? 'yes' : '', d.flow || '', d.clots ? 'yes' : '', ...SYMPTOMS.map(s => (d.sym || {})[s.id] || ''),
+      d.water || '', (d.remedies || []).join('; '), (d.foods || []).map(f => `${f.name} (${VERDICTS[f.verdict] ? VERDICTS[f.verdict].label : ''})`).join('; '), d.note || ''];
+  });
+  return [head, ...rows].map(r => r.map(cell).join(',')).join('\n');
+}
+
 function wipeAll() {
   localStorage.removeItem(STORE);
   localStorage.removeItem(ENC);
@@ -1655,6 +1668,7 @@ const ACT = {
     save(); render();
   },
   export() { download(`flownourish-backup-${today()}.json`, JSON.stringify(S, null, 2)); },
+  exportCsv() { download(`flownourish-log-${today()}.csv`, toCsv(), 'text/csv'); },
   import() { const i = document.getElementById('import-input'); if (i) i.click(); },
   wipe() { if (confirm('Delete all FlowNourish data on this device? This cannot be undone.')) { wipeAll(); toast('All data deleted.'); } },
   forgotPin() { if (confirm("Your data is encrypted and can't be recovered without the passcode. Delete everything and start over?")) wipeAll(); },
