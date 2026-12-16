@@ -191,6 +191,7 @@ input:focus, select:focus { border-color: var(--brand); outline: none; }
 .result-head > div { flex: 1 1 180px; min-width: 0; }
 .result-head h2 { margin: 0; font-size: 22px; }
 .result.great { border-left: 6px solid var(--great); }
+#result, .card[id] { scroll-margin-top: 72px; }
 .result.moderate { border-left: 6px solid var(--mod); }
 .result.avoid { border-left: 6px solid var(--avoid); }
 .reasons { list-style: none; padding: 0; margin: 8px 0 0; display: grid; gap: 6px; }
