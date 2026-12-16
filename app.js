@@ -557,6 +557,11 @@ function computeReport(p) {
     prevCramps = avg(pc);
   }
   const crampAvg = avg(checked.map(r => r.sym.cramps || 0));
+  const prevSym = {};
+  if (prev) {
+    const prevDays = range(prev.start, prev.end).map(d => S.days[d]).filter(d => d && d.checked);
+    if (prevDays.length) SYMPTOMS.forEach(s => { prevSym[s.id] = avg(prevDays.map(d => (d.sym || {})[s.id] || 0)); });
+  }
 
   const remedyEffects = [];
   REMEDIES.forEach(name => {
@@ -566,7 +571,12 @@ function computeReport(p) {
   remedyEffects.sort((a, b) => a.diff - b.diff);
 
   return { period: p, days, rows, checked, symSummary, helpful, harmful, strong, groups, mix, foodCount: allFoods.length, checks, prevCramps, crampAvg,
-    remedyEffects };
+    remedyEffects, prevSym };
+}
+
+function changeWord(now, before) {
+  const d = now - before;
+  return Math.abs(d) < 0.3 ? 'about the same as' : d < 0 ? 'lower than' : 'higher than';
 }
 
 function effectText(e) {
@@ -1142,7 +1152,7 @@ function sheetWrap(start) {
     </section>
     ${rep.checked.length ? `<section class="card"><h2>Cramps by day</h2>${barChart(crampBars)}
       <p class="small muted">Gaps are days without a symptom check-in.</p></section>
-    <section class="card"><h2>Symptoms</h2>${rep.symSummary.length ? `<div class="stack">${rep.symSummary.map(s => `<div class="meter"><span>${esc(s.label)}</span><span class="track" aria-hidden="true"><i style="width:${(s.avg / 5) * 100}%"></i></span><span class="small">${r1(s.avg)}/5</span></div><div class="small muted" style="margin:-6px 0 4px">Peak ${s.peak}/5</div>`).join('')}</div>`
+    <section class="card"><h2>Symptoms</h2>${rep.symSummary.length ? `<div class="stack">${rep.symSummary.map(s => `<div class="meter"><span>${esc(s.label)}</span><span class="track" aria-hidden="true"><i style="width:${(s.avg / 5) * 100}%"></i></span><span class="small">${r1(s.avg)}/5</span></div><div class="small muted" style="margin:-6px 0 4px">Peak ${s.peak}/5${rep.prevSym[s.id] != null ? ` · ${changeWord(s.avg, rep.prevSym[s.id])} last period (${r1(rep.prevSym[s.id])}/5)` : ''}</div>`).join('')}</div>`
       : '<p class="muted">No symptoms logged. Lucky you!</p>'}</section>` : `<section class="card"><p class="muted" style="margin:0">You didn't log any symptoms this period, so there's nothing to compare yet. Daily check-ins make next month's Wrap-Up much more useful.</p></section>`}
     <section class="card"><h2>What helped</h2>${rep.helpful.length ? rep.helpful.map(e => `<div class="insight"><span class="mk good" aria-hidden="true">+</span><div>${esc(effectText(e))}</div></div>`).join('') : '<p class="muted small" style="margin:0">No clear helpers yet. Patterns need a few days with and without a food.</p>'}</section>
     <section class="card"><h2>What may have made things worse</h2>${rep.harmful.length ? rep.harmful.map(e => `<div class="insight"><span class="mk bad" aria-hidden="true">−</span><div>${esc(effectText(e))}</div></div>`).join('') : '<p class="muted small" style="margin:0">No clear triggers found this period.</p>'}</section>
