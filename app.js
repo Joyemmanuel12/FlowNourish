@@ -135,17 +135,23 @@ function parseQuery(text) {
   // A describing word ("spicy", "fried") belongs to the next food after it, else the one before it.
   const mods = [];
   const modsFor = new Map();
-  Object.entries(MODIFIERS).forEach(([word, tag]) => {
+  const removeFor = new Map();
+  const attach = (map, word, tags) => {
     const pos = ` ${q} `.indexOf(` ${word} `);
-    if (!tag || pos < 0) return;
-    if (!mods.includes(tag)) mods.push(tag);
+    if (pos < 0) return false;
     const target = found.find(x => x.pos >= pos) || found[found.length - 1];
-    if (!target) return;
-    const list = modsFor.get(target.food) || [];
-    if (!list.includes(tag)) list.push(tag);
-    modsFor.set(target.food, list);
+    if (!target) return true;
+    const list = map.get(target.food) || [];
+    tags.forEach(t => { if (!list.includes(t)) list.push(t); });
+    map.set(target.food, list);
+    return true;
+  };
+  Object.entries(MODIFIERS).forEach(([word, tag]) => {
+    if (tag && attach(modsFor, word, [tag]) && !mods.includes(tag)) mods.push(tag);
   });
-  return { foods, mods, modsFor };
+  let removed = false;
+  Object.entries(REMOVERS).forEach(([word, tags]) => { if (attach(removeFor, word, tags)) removed = true; });
+  return { foods, mods, modsFor, removeFor, changed: mods.length > 0 || removed };
 }
 
 function suggestions(text, limit = 6) {
@@ -242,15 +248,17 @@ function analyze(text, iso = today()) {
 
   foods.forEach(f => {
     const mods = (parsed.modsFor && parsed.modsFor.get(f)) || (parsed.foods.length ? [] : parsed.mods);
-    const tags = [...f.tags, ...mods];
-    const j = judge(tags, mods.length ? null : f.f, sym);
-    const name = mods.length && foods.length === 1 ? capital(text.trim()) : f.n;
+    const removes = (parsed.removeFor && parsed.removeFor.get(f)) || [];
+    const tags = [...f.tags.filter(t => !removes.includes(t)), ...mods];
+    const changed = mods.length > 0 || f.tags.some(t => removes.includes(t));
+    const j = judge(tags, changed ? null : f.f, sym);
+    const name = changed && foods.length === 1 ? capital(text.trim()) : f.n;
     result.components.push({ name, key: name === f.n ? f.key : norm(text), region: f.r, tags, food: f, ...j });
   });
   applyPersonal(result, result.components);
 
   result.verdict = result.components.map(c => c.verdict).reduce(worse);
-  result.title = foods.length === 1 && !parsed.mods.length ? foods[0].n : capital(text.trim());
+  result.title = foods.length === 1 && result.components[0].name === foods[0].n ? foods[0].n : capital(text.trim());
   result.keys = result.components.map(c => c.key);
   result.tags = [...new Set(result.components.flatMap(c => c.tags))];
   const uniq = a => [...new Set(a)];

@@ -309,8 +309,20 @@ const MODIFIERS = {
   salty: 'sodium', salted: 'sodium', 'soy sauce': 'sodium',
   sweet: 'sugar', sugary: 'sugar', glazed: 'sugar', syrup: 'sugar', caramel: 'sugar',
   creamy: 'satfat', buttery: 'satfat', cheesy: 'satfat',
-  iced: null, grilled: null, steamed: null, baked: null,
+  iced: null,
   caffeinated: 'caffeine',
+};
+
+// Words that take a trigger away from the food they describe ("decaf coffee", "baked chips").
+const REMOVERS = {
+  decaf: ['caffeine', 'lowcaffeine'], decaffeinated: ['caffeine', 'lowcaffeine'], 'caffeine free': ['caffeine', 'lowcaffeine'],
+  unsweetened: ['sugar', 'natsugar'], 'sugar free': ['sugar'], 'no sugar': ['sugar'], 'without sugar': ['sugar'],
+  unsalted: ['sodium'], 'low sodium': ['sodium'], 'low salt': ['sodium'], 'no salt': ['sodium'],
+  baked: ['fried'], grilled: ['fried'], steamed: ['fried'], roasted: ['fried'], 'air fried': ['fried'], boiled: ['fried'],
+  mild: ['spicy'], 'not spicy': ['spicy'],
+  'dairy free': ['dairy'], 'lactose free': ['dairy'], vegan: ['dairy'],
+  'non alcoholic': ['alcohol'], 'alcohol free': ['alcohol'], 'zero alcohol': ['alcohol'],
+  skinless: ['satfat'], lean: ['satfat'],
 };
 
 const SYMPTOMS = [
