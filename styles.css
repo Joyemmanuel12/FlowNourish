@@ -58,6 +58,11 @@ html[data-contrast="high"] { --text-2: var(--text); --border: #6b5a60; --surface
 html[data-contrast="high"][data-theme="dark"] { --border: #a8949b; --surface-2: #33262b; }
 html[data-contrast="high"] .chip, html[data-contrast="high"] .sev button, html[data-contrast="high"] .card { border-width: 2px; }
 
+@media (prefers-contrast: more) {
+  :root { --text-2: var(--text); --border: #6b5a60; }
+  [data-theme="dark"] { --border: #a8949b; }
+}
+
 * { box-sizing: border-box; }
 html, body { margin: 0; padding: 0; }
 body {
