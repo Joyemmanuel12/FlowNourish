@@ -3,8 +3,10 @@
 'use strict';
 
 /* ---------------- Utilities ---------------- */
-const STORE = 'flownourish.v1';
-const ENC = 'flownourish.v1.enc';
+// "?ns=name" keeps a separate data set, so automated tests never touch real data.
+const NS = new URLSearchParams(location.search).get('ns');
+const STORE = 'flownourish.v1' + (NS ? `.${NS.replace(/[^a-z0-9_-]/gi, '')}` : '');
+const ENC = STORE + '.enc';
 
 const pad = n => String(n).padStart(2, '0');
 const toISO = d => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
