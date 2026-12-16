@@ -721,6 +721,7 @@ function viewToday() {
       : info.daysUntil === 0 ? 'Period expected today'
       : `Next period in ${info.daysUntil} day${info.daysUntil === 1 ? '' : 's'} · ${fmtShort(info.next)}`;
     hero = `<div class="card hero"><div class="muted">${greeting()} · ${info.phase} phase (estimate)</div>
+      ${cycleRing(info.cycleDay, info.cycleLen)}
       <div class="big">Cycle day ${info.cycleDay}</div>
       <div class="muted">${nextTxt}</div>
       <div class="row" style="margin-top:12px"><button class="btn" data-act="startOn" data-iso="${t}">My period started today</button></div></div>`;
@@ -754,6 +755,15 @@ function buzz() {
   if (S.profile.haptics === false || !navigator.vibrate) return;
   if (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) return;
   try { navigator.vibrate(8); } catch (e) { /* not allowed */ }
+}
+
+// Progress ring for the Today hero: how far through the expected cycle today is.
+function cycleRing(day, len) {
+  const r = 26, c = 2 * Math.PI * r, f = Math.max(0, Math.min(1, day / len));
+  return `<svg class="hero-ring" viewBox="0 0 64 64" role="img" aria-label="Day ${day} of about ${len}">
+    <circle cx="32" cy="32" r="${r}" fill="none" stroke="currentColor" stroke-opacity=".25" stroke-width="6"/>
+    <circle cx="32" cy="32" r="${r}" fill="none" stroke="currentColor" stroke-width="6" stroke-linecap="round"
+      stroke-dasharray="${(c * f).toFixed(1)} ${c.toFixed(1)}" transform="rotate(-90 32 32)"/></svg>`;
 }
 
 function greeting() {

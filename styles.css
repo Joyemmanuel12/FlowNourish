@@ -104,6 +104,7 @@ main { padding: 16px; display: grid; gap: 16px; grid-template-columns: minmax(0,
 .hero {
   background: var(--brand); color: var(--on-brand); border: none;
 }
+.hero-ring { float: right; width: 64px; height: 64px; margin: 4px 0 0 12px; }
 .hero .big { font-size: 40px; font-weight: 800; line-height: 1.1; }
 .hero .muted { color: inherit; opacity: .85; }
 
