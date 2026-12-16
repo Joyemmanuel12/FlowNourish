@@ -576,6 +576,16 @@ function computeReport(p) {
       goalDays: rows.filter(r => r.water >= (S.profile.waterGoal || 8)).length } };
 }
 
+// Plain-text version of a Wrap-Up for sharing or pasting into a message.
+function wrapSummaryText(rep) {
+  const p = rep.period;
+  const lines = [`FlowNourish Cycle Wrap-Up: ${fmt(p.start)} to ${fmt(p.end || today())}`, `${rep.days.length} days, ${rep.foodCount} foods logged`];
+  if (rep.symSummary.length) lines.push('', 'Symptoms (average / peak):', ...rep.symSummary.map(s => `- ${s.label}: ${r1(s.avg)}/5 / ${s.peak}/5`));
+  if (rep.helpful.length) lines.push('', 'What helped:', ...rep.helpful.map(e => '- ' + effectText(e)));
+  if (rep.harmful.length) lines.push('', 'What may have made things worse:', ...rep.harmful.map(e => '- ' + effectText(e)));
+  return lines.join('\n');
+}
+
 function changeWord(now, before) {
   const d = now - before;
   return Math.abs(d) < 0.3 ? 'about the same as' : d < 0 ? 'lower than' : 'higher than';
@@ -1169,6 +1179,7 @@ function sheetWrap(start) {
     ${w && w.personalUpdates ? `<p class="note personal">We added ${w.personalUpdates} food${w.personalUpdates === 1 ? '' : 's'} to your safe and trigger list. Future food checks will take ${w.personalUpdates === 1 ? 'it' : 'them'} into account.</p>` : ''}
     <p class="small muted" style="margin:0">Based on ${rep.checked.length} day${rep.checked.length === 1 ? '' : 's'} of check-ins. Patterns become more reliable over several cycles, and a pattern doesn't prove a food caused a symptom.</p>
     <div class="row no-print"><button class="btn secondary" data-act="printWrap">Print or save as PDF</button>
+      <button class="btn ghost" data-act="shareWrap" data-start="${start}">Share summary</button>
       ${w ? '' : `<button class="btn ghost" data-act="refreshWrap" data-start="${start}">Add results to my food list</button>`}</div>`;
 }
 
@@ -1556,6 +1567,18 @@ const ACT = {
     const n = updatePersonalFromReport(computeReport(p));
     save(); render();
     toast(n ? `Added ${n} food${n === 1 ? '' : 's'} to your list.` : 'No strong patterns to add yet.');
+  },
+  async shareWrap(el) {
+    const p = S.periods.find(x => x.start === el.dataset.start);
+    if (!p) return;
+    const text = wrapSummaryText(computeReport(p));
+    try {
+      if (navigator.share) { await navigator.share({ title: 'My Cycle Wrap-Up', text }); return; }
+      await navigator.clipboard.writeText(text);
+      toast('Summary copied. Paste it anywhere.');
+    } catch (err) {
+      if (err && err.name !== 'AbortError') toast("Couldn't share the summary.");
+    }
   },
   printWrap() {
     document.body.classList.add('print-sheet');

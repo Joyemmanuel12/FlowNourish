@@ -191,6 +191,12 @@ group('wrap-up extras', () => {
   ok('change words read well', changeWord(2, 4) === 'lower than' && changeWord(4, 4.1) === 'about the same as');
 });
 
+group('wrap-up summary text', () => {
+  const text = wrapSummaryText(computeReport(S.periods[0]));
+  ok('summary has a title line', /^FlowNourish Cycle Wrap-Up:/.test(text));
+  ok('summary lists symptoms', /Symptoms \(average \/ peak\)/.test(text));
+});
+
 ok('no runtime errors', __errors.length === 0, __errors);
 document.getElementById('out').textContent = `RESULT ${pass} passed, ${fail} failed\n` + results.join('\n');
 }
