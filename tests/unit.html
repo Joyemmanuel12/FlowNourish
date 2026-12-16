@@ -180,6 +180,17 @@ group('relief ideas', () => {
   ok('every symptom has relief ideas', SYMPTOMS.every(s => RELIEF[s.id]));
 });
 
+group('wrap-up extras', () => {
+  const p = S.periods[0];
+  const d0 = getDay(p.start, true);
+  d0.remedies = ['Heat pad']; d0.water = 9; d0.note = 'Heavy first day';
+  const rep = computeReport(p);
+  ok('report has rows with notes', rep.rows[0].note === 'Heavy first day');
+  ok('report counts water days', rep.water.days >= 1 && rep.water.goalDays >= 1, rep.water);
+  ok('remedy effects is a list', Array.isArray(rep.remedyEffects));
+  ok('change words read well', changeWord(2, 4) === 'lower than' && changeWord(4, 4.1) === 'about the same as');
+});
+
 ok('no runtime errors', __errors.length === 0, __errors);
 document.getElementById('out').textContent = `RESULT ${pass} passed, ${fail} failed\n` + results.join('\n');
 }
