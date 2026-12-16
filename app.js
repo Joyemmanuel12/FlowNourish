@@ -29,7 +29,7 @@ function defaultState() {
     version: 1,
     profile: {
       onboarded: false, cycleLength: 28, periodLength: 5, topSymptoms: [],
-      theme: 'system', reminders: { enabled: false, time: '20:00' }, lastReminder: null,
+      theme: 'system', reminders: { enabled: false, time: '20:00' }, lastReminder: null, waterGoal: 8,
     },
     periods: [],     // { start, end|null }
     days: {},        // iso -> { flow, clots, sym:{}, checked, foods:[] }
@@ -704,6 +704,7 @@ function viewToday() {
       <button class="icon-btn" type="button" data-act="goCamera" aria-label="Check a photo">${ICONS.camera}</button>
     </form>
     <h3>Today's food diary</h3>${diaryList(t)}</section>`);
+  parts.push(waterCard(t, d));
   parts.push(remediesCard(t, d));
   parts.push(notesCard(t, d));
 
@@ -721,6 +722,19 @@ function buzz() {
 function greeting() {
   const h = new Date().getHours();
   return h < 5 ? 'Good night' : h < 12 ? 'Good morning' : h < 18 ? 'Good afternoon' : 'Good evening';
+}
+
+function waterCard(iso, d) {
+  const n = d.water || 0, goal = S.profile.waterGoal || 8;
+  const pct = Math.min(100, Math.round((n / goal) * 100));
+  return `<section class="card" aria-labelledby="water-h-${iso}"><div class="row between">
+      <h2 id="water-h-${iso}" style="margin:0">Water</h2><span class="muted small">${n >= goal ? 'Goal reached' : `Goal ${goal} glasses`}</span></div>
+    <div class="water-row">
+      <button class="icon-btn" id="water-${iso}-m" data-act="water" data-iso="${iso}" data-d="-1" aria-label="Remove a glass" ${n ? '' : 'disabled'}>−</button>
+      <div class="water-meter"><output aria-live="polite"><b>${n}</b> ${n === 1 ? 'glass' : 'glasses'}</output>
+        <span class="track" aria-hidden="true"><i style="width:${pct}%"></i></span></div>
+      <button class="icon-btn" id="water-${iso}-p" data-act="water" data-iso="${iso}" data-d="1" aria-label="Add a glass">+</button>
+    </div></section>`;
 }
 
 function remediesCard(iso, d) {
@@ -1040,6 +1054,7 @@ function sheetDay(iso) {
     ${periodCtl}
     ${flowCard(iso, d)}
     ${symptomCard(iso, d)}
+    ${waterCard(iso, d)}
     ${remediesCard(iso, d)}
     ${notesCard(iso, d)}
     <section class="card"><div class="row between"><h2 style="margin:0">Food diary</h2><button class="btn secondary" data-act="addFoodFor" data-iso="${iso}">Add food</button></div>
@@ -1340,6 +1355,11 @@ const ACT = {
       msg = `Period started on ${fmtShort(iso)}.`;
     }
     afterDataChange(msg);
+  },
+  water(el) {
+    const d = getDay(el.dataset.iso, true);
+    d.water = Math.max(0, Math.min(30, (d.water || 0) + Number(el.dataset.d)));
+    buzz(); save(); render();
   },
   remedy(el) {
     const d = getDay(el.dataset.iso, true);
