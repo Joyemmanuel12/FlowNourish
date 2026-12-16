@@ -170,7 +170,8 @@ input:focus, select:focus { border-color: var(--brand); outline: none; }
 .verdict.great { background: var(--great-bg); color: var(--great); }
 .verdict.moderate { background: var(--mod-bg); color: var(--mod); }
 .verdict.avoid { background: var(--avoid-bg); color: var(--avoid); }
-.result-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
+.result-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-start; gap: 8px 12px; }
+.result-head > div { flex: 1 1 180px; min-width: 0; }
 .result-head h2 { margin: 0; font-size: 22px; }
 .result.great { border-left: 6px solid var(--great); }
 .result.moderate { border-left: 6px solid var(--mod); }
