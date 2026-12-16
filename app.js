@@ -883,6 +883,32 @@ function diaryList(iso) {
     <button class="del" data-act="delFood" data-iso="${iso}" data-id="${f.id}" aria-label="Remove ${esc(f.name)}">×</button></li>`).join('')}</ul>`;
 }
 
+// Nutrients that target each symptom, used to find helpful foods.
+const HELP_TAGS = {
+  cramps: ['mag', 'omega3'], backPain: ['omega3', 'antiinf'], bloating: ['debloat', 'potassium'], nausea: ['warm'],
+  constipation: ['fiber'], diarrhea: ['potassium'], headache: ['hydrating', 'mag'], fatigue: ['iron'], mood: ['b6', 'omega3'],
+};
+const baseVerdict = f => judge(f.tags, f.f, null).verdict;
+
+function helpfulFoods(symptom, limit = 12) {
+  const tags = HELP_TAGS[symptom] || [];
+  const picks = [...(RELIEF[symptom] ? RELIEF[symptom].foods.map(findFood) : []),
+    ...FOODS.filter(f => baseVerdict(f) === 'great' && f.tags.some(t => tags.includes(t)))];
+  return [...new Set(picks.filter(Boolean))].filter(f => !(S.personal[f.key] && S.personal[f.key].status === 'trigger')).slice(0, limit);
+}
+
+function foodList(foods) {
+  return `<ul class="suggest">${foods.map(f => `<li><button type="button" data-act="check" data-q="${esc(f.n)}"><span>${esc(f.n)}${f.r ? ` <span class="muted small">· ${esc(f.r)}</span>` : ''}</span>${verdictBadge(baseVerdict(f))}</button></li>`).join('')}</ul>`;
+}
+
+function exploreCard() {
+  const sym = ui.explore || 'cramps';
+  return `<section class="card" aria-labelledby="explore-h"><h2 id="explore-h">Foods that help with…</h2>
+    <div class="chips" role="group" aria-label="Symptom">${SYMPTOMS.map(s => `<button class="chip sm" id="explore-${s.id}" data-act="explore" data-v="${s.id}" aria-pressed="${sym === s.id}">${esc(s.label)}</button>`).join('')}</div>
+    <div style="margin-top:12px">${foodList(helpfulFoods(sym))}</div>
+  </section>`;
+}
+
 function viewCheck() {
   const c = ui.check;
   const date = c.date || today();
@@ -904,6 +930,7 @@ function viewCheck() {
       ${S.stats.recent.length ? `<h3>Recent</h3><div class="chips">${S.stats.recent.map(e => `<button class="chip sm" data-act="check" data-q="${esc(e)}">${esc(e)}</button>`).join('')}</div>` : ''}` : ''}
   </section>`);
 
+  if (!r && !c.photo) parts.push(exploreCard());
   if (c.photo) {
     parts.push(`<section class="card"><img class="photo-preview" src="${c.photo}" alt="Your food photo">
       ${!r ? `<p class="small muted" style="margin:10px 0 0">Automatic photo recognition isn't available yet. Type what's in the photo above and we'll check it. Separate items with “and”, for example “spicy beef and soda”.</p>` : ''}
@@ -1575,6 +1602,7 @@ const ACT = {
     buzz(); save(); render();
     toast("Copied yesterday's symptoms. Adjust anything that changed.");
   },
+  explore(el) { ui.explore = el.dataset.v; render(); },
   trendMetric(el) { ui.trendMetric = el.dataset.v; render(); },
   water(el) {
     const d = getDay(el.dataset.iso, true);
