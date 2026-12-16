@@ -2,6 +2,8 @@
 
 A mobile-first app that tracks your menstrual cycle and symptoms and gives period nutrition guidance. It runs in the browser and installs as a Progressive Web App (PWA). Everything stays on your device.
 
+**Try it:** https://joyemmanuel12.github.io/FlowNourish/ (on a phone, use "Add to Home Screen" to install it)
+
 ![FlowNourish screens: Today, Food check, Calendar, Insights, Settings and Cycle Wrap-Up](docs/screens.png)
 
 ## Features
