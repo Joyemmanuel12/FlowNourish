@@ -1573,6 +1573,13 @@ document.addEventListener('keydown', ev => {
     return;
   }
   if (ev.key === 'Escape' && ui.sheet) closeSheet();
+  if (ev.key === 'Tab' && ui.sheet) {
+    const sheet = document.querySelector('.sheet');
+    const f = sheet ? [...sheet.querySelectorAll('button, input, select, textarea, [href], [tabindex]:not([tabindex="-1"])')].filter(x => !x.disabled && x.offsetParent !== null) : [];
+    if (!f.length) return;
+    if (ev.shiftKey && document.activeElement === f[0]) { ev.preventDefault(); f[f.length - 1].focus(); }
+    else if (!ev.shiftKey && document.activeElement === f[f.length - 1]) { ev.preventDefault(); f[0].focus(); }
+  }
 });
 
 window.addEventListener('afterprint', () => document.body.classList.remove('print-sheet'));
