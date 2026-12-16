@@ -252,6 +252,16 @@ const FOODS = [
   { n: 'Chilaquiles', a: [], t: 'fried spicy refined', r: 'Mexican' },
   { n: 'Elote', a: ['mexican street corn', 'esquites'], t: 'sodium satfat dairy', r: 'Mexican' },
   { n: 'Agua fresca', a: ['aguas frescas'], t: 'natsugar hydrating', r: 'Mexican' },
+
+  // Middle Eastern and North African dishes
+  { n: 'Harira', a: ['harira soup'], t: 'iron protein warm fiber', r: 'Moroccan' },
+  { n: 'Couscous', a: [], t: 'refined', r: 'North African' },
+  { n: 'Moroccan mint tea', a: ['atay', 'maghrebi mint tea'], t: 'warm hydrating debloat natsugar', r: 'North African' },
+  { n: 'Baba ganoush', a: ['moutabal', 'mutabbal'], t: 'fiber antiinf', r: 'Levantine' },
+  { n: 'Mujaddara', a: ['mejadra', 'lentils and rice'], t: 'iron protein fiber', r: 'Levantine' },
+  { n: 'Labneh', a: ['labne'], t: 'dairy probiotic satfat', r: 'Levantine' },
+  { n: 'Baklava', a: [], t: 'sugar satfat refined', r: 'Middle Eastern / Turkish' },
+  { n: 'Ful medames', a: ['ful', 'foul', 'fava beans'], t: 'iron protein fiber mag', r: 'Egyptian / Sudanese' },
 ];
 
 // Words that change how a dish is judged, wherever they appear in a search.
