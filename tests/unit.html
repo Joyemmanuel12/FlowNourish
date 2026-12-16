@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>FlowNourish unit tests</title>
+  <style>body { font: 14px/1.4 monospace; padding: 16px; } #app, #nav, #sheet-root { display: none; }</style>
+</head>
+<body>
+<!-- Open as tests/unit.html?ns=unit so the tests use their own storage. -->
+<pre id="out">RUNNING</pre>
+<div id="app"></div><nav id="nav"></nav><div id="sheet-root"></div>
+<script>
+  window.__errors = [];
+  window.addEventListener('error', e => __errors.push(e.message));
+  window.confirm = () => true;
+  for (const k of Object.keys(localStorage)) if (k.startsWith('flownourish.v1.unit')) localStorage.removeItem(k);
+</script>
+<script>
+// Load the app only with a test namespace, so real data is never touched.
+function loadScript(src) {
+  return new Promise((resolve, reject) => {
+    const s = document.createElement('script');
+    s.src = src; s.onload = resolve; s.onerror = reject;
+    document.body.appendChild(s);
+  });
+}
+if (!/[?&]ns=/.test(location.search)) location.replace(location.pathname + '?ns=unit');
+else loadScript('../data.js').then(() => loadScript('../app.js')).then(runTests);
+
+function runTests() {
+const results = [];
+let pass = 0, fail = 0;
+function ok(name, cond, extra) {
+  cond ? pass++ : fail++;
+  results.push(`${cond ? 'PASS' : 'FAIL'}  ${name}${extra !== undefined ? '  [' + (typeof extra === 'string' ? extra : JSON.stringify(extra)) + ']' : ''}`);
+}
+function group(name, fn) {
+  try { fn(); } catch (e) { fail++; results.push(`CRASH ${name}: ${e.message}`); }
+}
+const verdictOf = q => analyze(q).verdict;
+
+group('food database', () => {
+  const missing = [];
+  Object.values(TAG_SWAPS).flat().forEach(n => { if (!findFood(n)) missing.push(n); });
+  FOODS.forEach(f => (f.s || []).forEach(n => { if (!findFood(n)) missing.push(n); }));
+  ok('every swap names a known food', missing.length === 0, missing);
+  const badTags = FOODS.filter(f => f.tags.some(t => !TAGS[t])).map(f => f.n);
+  ok('every tag is defined', badTags.length === 0, badTags);
+  const names = FOODS.map(f => f.n.toLowerCase());
+  ok('food names are unique', new Set(names).size === names.length);
+});
+
+group('verdicts match the PRD table', () => {
+  [['ginger tea', 'great'], ['water', 'great'], ['banana', 'great'], ['salmon', 'great'], ['spinach', 'great'],
+   ['grilled chicken', 'great'], ['coffee', 'avoid'], ['iced coffee', 'avoid'], ['soda', 'avoid'], ['wine', 'avoid'],
+   ['chips', 'avoid'], ['steak', 'avoid'], ['fried plantain', 'moderate'], ['green tea', 'moderate'], ['jollof rice', 'moderate'],
+  ].forEach(([q, v]) => ok(`${q} is ${v}`, verdictOf(q) === v, verdictOf(q)));
+});
+
+group('query parsing', () => {
+  ok('plural resolves', analyze('bananas').title === 'Banana');
+  ok('alias resolves', analyze('dal').title === 'Lentil soup');
+  const meal = analyze('spicy red meat dish and a caffeinated soda');
+  ok('meal splits into two foods', meal.components.length === 2, meal.components.map(c => c.name));
+  ok('meal keeps typed order', meal.components[0].food.n === 'Steak');
+  ok('modifier sticks to its own food', !meal.components[0].tags.includes('caffeine'));
+  ok('meal swaps cover each food', /Grilled (fish|chicken)/.test(meal.swaps.join()) && /tea|water/i.test(meal.swaps.join()), meal.swaps);
+  ok('modifier renames single food', analyze('fried fish').components[0].name === 'Fried fish');
+  ok('unknown food is flagged', analyze('xyzzy stew').unknown === true);
+});
+
+group('symptom context', () => {
+  const t = today();
+  const d = getDay(t, true);
+  d.sym = { nausea: 3 }; d.checked = true;
+  ok('nausea turns fried food to avoid', verdictOf('fried plantain') === 'avoid');
+  ok('banana stays great with nausea', verdictOf('banana') === 'great');
+  d.sym = { bloating: 4 };
+  ok('bloating flags fizzy drinks', analyze('sparkling water').context.length > 0);
+  d.sym = {}; d.checked = false;
+});
+
+group('personal list', () => {
+  S.personal.banana = { status: 'trigger', name: 'Banana', auto: false };
+  ok('personal trigger forces avoid', verdictOf('banana') === 'avoid');
+  ok('triggers are not suggested as swaps', !analyze('candy').swaps.includes('Banana'));
+  S.personal.banana = { status: 'safe', name: 'Banana', auto: false };
+  ok('safe food stays great', verdictOf('banana') === 'great');
+  delete S.personal.banana;
+});
+
+group('cycle logic', () => {
+  S.periods = []; S.days = {}; S.wrapups = {};
+  const t = today();
+  startPeriod(addDays(t, -60)); endPeriod(addDays(t, -56));
+  startPeriod(addDays(t, -30)); endPeriod(addDays(t, -26));
+  const st = cycleStats();
+  ok('average cycle length learned', st.cycleLen === 30, st);
+  ok('average period length learned', st.periodLen === 5, st);
+  ok('next period predicted', predictions(1)[0] === t, predictions(1));
+  ok('periodOn finds a logged day', !!periodOn(addDays(t, -28)));
+  ok('periodOn ignores a free day', !periodOn(addDays(t, -20)));
+  ok('starting inside a period is refused', startPeriod(addDays(t, -29)) === false);
+  startPeriod(addDays(t, -24));
+  ok('flow 2 days after an end extends the period', S.periods.length === 2 && sortedPeriods()[1].end === addDays(t, -24));
+});
+
+group('cycle wrap-up', () => {
+  S.periods = []; S.days = {}; S.wrapups = {}; S.personal = {};
+  const t = today();
+  const s = addDays(t, -8);
+  startPeriod(s);
+  for (let i = 0; i < 6; i++) {
+    const iso = addDays(s, i);
+    const d = getDay(iso, true);
+    d.flow = 'medium'; d.checked = true;
+    const ginger = i % 2 === 0;
+    d.sym = { cramps: ginger ? 2 : 4, bloating: i < 2 ? 4 : 2 };
+    const r = analyze(ginger ? 'ginger tea' : 'coffee', iso);
+    d.foods.push({ id: uid(), name: r.title, names: [r.title], keys: r.keys, verdict: r.verdict, tags: r.tags });
+  }
+  endPeriod(addDays(s, 5));
+  processWrapups();
+  ok('wrap-up generated after the period ends', !!S.wrapups[s]);
+  const rep = computeReport(S.periods[0]);
+  ok('ginger tea found helpful', rep.helpful.some(e => e.key === 'ginger tea'));
+  ok('coffee found harmful', rep.harmful.some(e => e.key === 'coffee'));
+  ok('personal list updated', S.personal['ginger tea'] && S.personal['ginger tea'].status === 'safe' && S.personal.coffee.status === 'trigger');
+  ok('effect sentence reads well', /^On days you had ginger tea, your cramps averaged 2\/5/.test(effectText(rep.helpful[0])), effectText(rep.helpful[0]));
+});
+
+group('rendering', () => {
+  S.profile.onboarded = true;
+  ['today', 'calendar', 'check', 'insights', 'settings'].forEach(v => {
+    ui.view = v; render();
+    ok(`${v} view renders`, document.getElementById('main').textContent.length > 100);
+  });
+  ui.sheet = { type: 'wrap', start: S.periods[0].start }; render();
+  ok('wrap-up sheet renders', /Cycle Wrap-Up/.test(document.querySelector('.sheet').textContent));
+  ui.sheet = null; render();
+});
+
+ok('no runtime errors', __errors.length === 0, __errors);
+document.getElementById('out').textContent = `RESULT ${pass} passed, ${fail} failed\n` + results.join('\n');
+}
+</script>
+</body>
+</html>
