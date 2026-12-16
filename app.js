@@ -774,7 +774,10 @@ function symptomCard(iso, d) {
   const main = SYMPTOMS.filter(s => top.includes(s.id));
   const rest = SYMPTOMS.filter(s => !top.includes(s.id));
   const anyRest = rest.some(s => d.sym[s.id]);
+  const prev = S.days[addDays(iso, -1)];
+  const canCopy = !d.checked && prev && prev.checked && Object.values(prev.sym || {}).some(v => v > 0);
   return `<section class="card" aria-labelledby="sym-h-${iso}"><div class="row between"><h2 id="sym-h-${iso}" style="margin:0">How do you feel?</h2><span class="muted small">Tap 1 (mild) to 5 (severe). Tap again to clear.</span></div>
+    ${canCopy ? `<button class="chip sm" id="copy-${iso}" data-act="copySym" data-iso="${iso}" style="margin-top:10px">Same as yesterday</button>` : ''}
     <div style="margin-top:8px">${main.map(s => symptomRow(iso, s, d.sym[s.id] || 0)).join('')}</div>
     <details ${anyRest || ui.moreOpen ? 'open' : ''} data-toggle="more"><summary>More symptoms</summary>${rest.map(s => symptomRow(iso, s, d.sym[s.id] || 0)).join('')}</details>
   </section>`;
@@ -1356,6 +1359,16 @@ const ACT = {
       msg = `Period started on ${fmtShort(iso)}.`;
     }
     afterDataChange(msg);
+  },
+  copySym(el) {
+    const iso = el.dataset.iso;
+    const prev = S.days[addDays(iso, -1)];
+    if (!prev) return;
+    const d = getDay(iso, true);
+    d.sym = { ...prev.sym };
+    d.checked = true;
+    buzz(); save(); render();
+    toast("Copied yesterday's symptoms. Adjust anything that changed.");
   },
   water(el) {
     const d = getDay(el.dataset.iso, true);
