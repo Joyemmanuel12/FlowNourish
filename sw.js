@@ -1,5 +1,5 @@
 /* FlowNourish service worker: caches the app shell so it works offline. */
-const CACHE = 'flownourish-v1';
+const CACHE = 'flownourish-v2';
 const SHELL = ['./', './index.html', './styles.css', './data.js', './app.js', './icon.svg', './manifest.webmanifest'];
 
 self.addEventListener('install', e => {
