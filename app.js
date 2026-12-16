@@ -697,12 +697,14 @@ function viewToday() {
   parts.push(symptomCard(t, d));
 
   // Quick food check + diary
+  const favs = favoriteFoods();
   parts.push(`<section class="card" aria-labelledby="eat-h"><h2 id="eat-h">Can I eat this?</h2>
     <form class="search" data-form="quickCheck" role="search">
       <label class="sr-only" for="quick-q">Food or drink</label>
       <input id="quick-q" type="search" placeholder="e.g. ginger tea, fried plantain" autocomplete="off" enterkeyhint="search">
       <button class="icon-btn" type="button" data-act="goCamera" aria-label="Check a photo">${ICONS.camera}</button>
     </form>
+    ${favs.length ? `<h3>Quick log</h3><div class="chips">${favs.map((n, i) => `<button class="chip sm" id="fav-${i}" data-act="quickLog" data-q="${esc(n)}"><span aria-hidden="true">+</span> ${esc(n)}</button>`).join('')}</div>` : ''}
     <h3>Today's food diary</h3>${diaryList(t)}</section>`);
   parts.push(waterCard(t, d));
   parts.push(remediesCard(t, d));
@@ -857,6 +859,17 @@ function resultCard(r, date) {
         : `<button class="chip sm" data-act="mark" data-status="safe" data-key="${esc(pKey)}" data-name="${esc(r.title)}">Works for me</button>
            <button class="chip sm" data-act="mark" data-status="trigger" data-key="${esc(pKey)}" data-name="${esc(r.title)}">Triggers my symptoms</button>`}</div>` : ''}
   </section>`;
+}
+
+// Foods logged at least twice in the last 90 days, most frequent first.
+function favoriteFoods(limit = 5) {
+  const counts = new Map();
+  const since = addDays(today(), -90);
+  Object.entries(S.days).forEach(([iso, d]) => {
+    if (iso < since) return;
+    (d.foods || []).forEach(f => counts.set(f.name, (counts.get(f.name) || 0) + 1));
+  });
+  return [...counts.entries()].filter(([, n]) => n >= 2).sort((a, b) => b[1] - a[1]).slice(0, limit).map(([name]) => name);
 }
 
 function addToDiary(r, date, meal, photo = null) {
@@ -1368,6 +1381,13 @@ const ACT = {
       msg = `Period started on ${fmtShort(iso)}.`;
     }
     afterDataChange(msg);
+  },
+  quickLog(el) {
+    const r = analyze(el.dataset.q, today());
+    if (!r) return;
+    const entry = addToDiary(r, today(), defaultMeal(r));
+    buzz(); save(); render();
+    toast(`Logged ${r.title}.`, { label: 'Undo', run: () => { const d = getDay(today()); d.foods = d.foods.filter(f => f.id !== entry.id); save(); render(); } });
   },
   copySym(el) {
     const iso = el.dataset.iso;
