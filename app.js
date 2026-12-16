@@ -1426,9 +1426,9 @@ function scaled(img, max, q) {
   return c.toDataURL('image/jpeg', q);
 }
 
-function download(name, text) {
+function download(name, text, type = 'application/json') {
   const a = document.createElement('a');
-  a.href = URL.createObjectURL(new Blob([text], { type: 'application/json' }));
+  a.href = URL.createObjectURL(new Blob([text], { type }));
   a.download = name;
   document.body.appendChild(a);
   a.click();
