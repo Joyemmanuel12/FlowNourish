@@ -771,7 +771,7 @@ function viewToday() {
       <button class="icon-btn" type="button" data-act="goCamera" aria-label="Check a photo">${ICONS.camera}</button>
     </form>
     ${favs.length ? `<h3>Quick log</h3><div class="chips">${favs.map((n, i) => `<button class="chip sm" id="fav-${i}" data-act="quickLog" data-q="${esc(n)}"><span aria-hidden="true">+</span> ${esc(n)}</button>`).join('')}</div>` : ''}
-    <h3>Today's food diary</h3>${diaryList(t)}</section>`);
+    <h3>Today's food diary ${diarySummary(t)}</h3>${diaryList(t)}</section>`);
   parts.push(waterCard(t, d));
   parts.push(remediesCard(t, d));
   parts.push(notesCard(t, d));
@@ -870,6 +870,14 @@ function symptomCard(iso, d) {
     <div style="margin-top:8px">${main.map(s => symptomRow(iso, s, d.sym[s.id] || 0)).join('')}</div>
     <details ${anyRest || ui.moreOpen ? 'open' : ''} data-toggle="more"><summary>More symptoms</summary>${rest.map(s => symptomRow(iso, s, d.sym[s.id] || 0)).join('')}</details>
   </section>`;
+}
+
+function diarySummary(iso) {
+  const foods = (getDay(iso) || { foods: [] }).foods;
+  if (!foods.length) return '';
+  const n = v => foods.filter(f => f.verdict === v).length;
+  const bits = [[n('great'), 'great'], [n('moderate'), 'in moderation'], [n('avoid'), 'to avoid']].filter(([c]) => c).map(([c, l]) => `${c} ${l}`);
+  return `<span class="small muted" style="font-weight:600">· ${bits.join(', ')}</span>`;
 }
 
 function diaryList(iso) {
