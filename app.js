@@ -1162,10 +1162,16 @@ function renderSheet() {
   else { const c = sheet.querySelector('[data-act="closeSheet"]'); if (c) c.focus({ preventScroll: true }); }
 }
 
-function openSheet(sheet, opener) { ui.sheet = sheet; ui.sheetOpener = opener && opener.id; render(); }
+function openSheet(sheet, opener) {
+  if (!ui.sheet) history.pushState({ sheet: true }, '');
+  ui.sheet = sheet;
+  ui.sheetOpener = opener && opener.id;
+  render();
+}
 function closeSheet() {
   ui.sheet = null;
   render();
+  if (history.state && history.state.sheet) { ignorePop = true; history.back(); }
   const el = ui.sheetOpener && document.getElementById(ui.sheetOpener);
   if (el) el.focus({ preventScroll: true });
 }
