@@ -1843,6 +1843,11 @@ document.addEventListener('visibilitychange', () => {
 
 if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
   navigator.serviceWorker.register('sw.js').catch(err => console.warn('Service worker not registered', err));
+  let hadController = !!navigator.serviceWorker.controller;
+  navigator.serviceWorker.addEventListener('controllerchange', () => {
+    if (hadController) toast('FlowNourish was updated.', { label: 'Reload', run: () => location.reload() });
+    hadController = true;
+  });
 }
 
 init();
