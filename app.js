@@ -792,7 +792,7 @@ function resultCard(r, date) {
   const meal = ui.check.meal || defaultMeal(r);
   return `<section class="card result ${r.verdict}" id="result" aria-live="polite" tabindex="-1">
     <div class="result-head"><div><h2>${esc(r.title)}</h2>${single && single.region ? `<div class="muted small">${esc(single.region)}</div>` : ''}</div>${verdictBadge(r.verdict)}</div>
-    ${r.corrected ? `<p class="small muted" style="margin:8px 0 0">Showing results for ${esc(r.title)}. You searched â€œ${esc(r.corrected)}â€.</p>` : ''}
+    ${r.corrected ? `<p class="small muted" style="margin:8px 0 0">Showing results for ${esc(r.title)}. You searched “${esc(r.corrected)}”.</p>` : ''}
     ${r.unknown ? `<p class="note" style="margin-top:12px">We don't have “${esc(r.query)}” in our food list yet. Try a simpler name, such as “rice” or “chicken soup”, or log it anyway to track how it affects you.</p>
       ${r.suggest && r.suggest.length ? `<p class="small muted" style="margin:10px 0 6px">Did you mean</p><div class="chips">${r.suggest.map(f => `<button class="chip sm" data-act="check" data-q="${esc(f.n)}">${esc(f.n)}</button>`).join('')}</div>` : ''}` : ''}
     ${multi ? `<div class="components">${r.components.map(c => `<div class="comp"><span>${esc(c.name)}</span>${verdictBadge(c.verdict)}</div>`).join('')}</div>` : ''}
