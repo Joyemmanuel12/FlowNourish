@@ -344,6 +344,9 @@ const FLOWS = [
   { id: 'heavy',    label: 'Heavy' },
 ];
 
+// Non-food things people try for period pain, logged so the Wrap-Up can compare them.
+const REMEDIES = ['Heat pad', 'Pain reliever', 'Rest', 'Gentle exercise', 'Warm bath', 'Stretching', 'Massage', 'Extra sleep'];
+
 const MEALS = ['Breakfast', 'Lunch', 'Dinner', 'Snack', 'Drink'];
 
 const VERDICTS = {

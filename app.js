@@ -704,6 +704,7 @@ function viewToday() {
       <button class="icon-btn" type="button" data-act="goCamera" aria-label="Check a photo">${ICONS.camera}</button>
     </form>
     <h3>Today's food diary</h3>${diaryList(t)}</section>`);
+  parts.push(remediesCard(t, d));
   parts.push(notesCard(t, d));
 
   parts.push(disclaimer());
@@ -720,6 +721,14 @@ function buzz() {
 function greeting() {
   const h = new Date().getHours();
   return h < 5 ? 'Good night' : h < 12 ? 'Good morning' : h < 18 ? 'Good afternoon' : 'Good evening';
+}
+
+function remediesCard(iso, d) {
+  const on = d.remedies || [];
+  return `<section class="card" aria-labelledby="rem-h-${iso}"><h2 id="rem-h-${iso}">What did you try?</h2>
+    <div class="chips" role="group" aria-labelledby="rem-h-${iso}">
+      ${REMEDIES.map((r, i) => `<button class="chip sm" id="remedy-${iso}-${i}" data-act="remedy" data-iso="${iso}" data-v="${esc(r)}" aria-pressed="${on.includes(r)}">${esc(r)}</button>`).join('')}
+    </div></section>`;
 }
 
 function notesCard(iso, d) {
@@ -1031,6 +1040,7 @@ function sheetDay(iso) {
     ${periodCtl}
     ${flowCard(iso, d)}
     ${symptomCard(iso, d)}
+    ${remediesCard(iso, d)}
     ${notesCard(iso, d)}
     <section class="card"><div class="row between"><h2 style="margin:0">Food diary</h2><button class="btn secondary" data-act="addFoodFor" data-iso="${iso}">Add food</button></div>
       <div style="margin-top:10px">${diaryList(iso)}</div></section>`}`;
@@ -1330,6 +1340,13 @@ const ACT = {
       msg = `Period started on ${fmtShort(iso)}.`;
     }
     afterDataChange(msg);
+  },
+  remedy(el) {
+    const d = getDay(el.dataset.iso, true);
+    const list = d.remedies || (d.remedies = []);
+    const v = el.dataset.v;
+    d.remedies = list.includes(v) ? list.filter(x => x !== v) : [...list, v];
+    buzz(); save(); render();
   },
   clots(el) { const d = getDay(el.dataset.iso, true); d.clots = !d.clots; save(); render(); },
   sev(el) {
