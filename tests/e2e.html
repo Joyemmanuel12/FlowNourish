@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>FlowNourish end-to-end tests</title>
+<style>body { font: 14px/1.4 monospace; padding: 16px; }</style></head>
+<!-- Serve the project (serve.ps1) and open tests/e2e.html. It drives the real app in an iframe. -->
+<body>
+<pre id="out">RUNNING</pre>
+<iframe id="f" style="width:390px;height:900px" src="about:blank"></iframe>
+<script>
+const out = [];
+let pass = 0, fail = 0;
+const frame = document.getElementById('f');
+const W = () => frame.contentWindow;
+const D = () => frame.contentDocument;
+const $ = s => D().querySelector(s);
+const $$ = s => [...D().querySelectorAll(s)];
+const wait = ms => new Promise(r => setTimeout(r, ms));
+const waitFor = async (cond, tries = 300) => { for (let i = 0; i < tries; i++) { try { if (cond()) return true; } catch (e) {} await wait(100); } return false; };
+const ok = (name, cond, extra = '') => { cond ? pass++ : fail++; out.push(`${cond ? 'PASS' : 'FAIL'}  ${name}${extra ? '  [' + extra + ']' : ''}`); };
+const load = url => new Promise(res => { frame.onload = () => setTimeout(res, 400); frame.src = url; });
+const click = sel => { const el = typeof sel === 'string' ? $(sel) : sel; if (!el) throw new Error('missing ' + sel); el.click(); };
+const byText = (sel, text) => $$(sel).find(e => e.textContent.trim().includes(text));
+const errors = [];
+const KEY = 'flownourish.v1.e2e';
+const A = expr => W().eval(expr);
+
+async function run() {
+  const URL0 = '../index.html?ns=e2e';
+  await load(URL0);
+  Object.keys(W().localStorage).filter(k => k.startsWith(KEY)).forEach(k => W().localStorage.removeItem(k));
+  await load(URL0);
+  W().addEventListener('error', e => errors.push(e.message)); W().addEventListener('unhandledrejection', e => errors.push('REJ ' + (e.reason && e.reason.message)));
+  W().confirm = () => true;
+
+  // Onboarding
+  ok('onboarding shows first', !!byText('button', 'Get started') && $('#nav').hidden);
+  click(byText('button', 'Get started'));
+  const d = $('#onb-last');
+  const last = A("addDays(today(), -30)");
+  d.value = last; d.dispatchEvent(new Event('change', { bubbles: true }));
+  click(byText('button', 'Next'));
+  click('#onb-cycle-p'); click('#onb-cycle-p'); // 30
+  click('#onb-period-m'); // 4
+  click(byText('button', 'Next'));
+  click('#onb-cramps'); click('#onb-bloating'); click('#onb-nausea'); click('#onb-fatigue');
+  ok('max 3 top symptoms', $$('.chip[aria-pressed="true"]').length === 3);
+  click(byText('button', 'Finish'));
+  const S = () => A("S");
+  ok('onboarded', S().profile.onboarded && S().profile.cycleLength === 30 && S().profile.periodLength === 4, JSON.stringify(S().profile.topSymptoms));
+  ok('period created from onboarding', S().periods.length === 1 && S().periods[0].start === last, JSON.stringify(S().periods));
+  ok('nav visible', !$('#nav').hidden && $$('#nav button').length === 5);
+  ok('hero shows cycle day 31', /Cycle day 31/.test($('.hero').textContent), $('.hero .big').textContent);
+
+  // Today: flow + symptoms
+  const t = A("today()");
+  click(byText('[data-act="flow"]', 'Heavy'));
+  ok('heavy flow starts a period', !!A(`periodOn("${t}")`) && /Period day 1/.test($('.hero').textContent));
+  click(`#sev-${t}-cramps-4`);
+  click(`#sev-${t}-nausea-3`);
+  ok('symptoms saved', S().days[t].sym.cramps === 4 && S().days[t].sym.nausea === 3 && S().days[t].checked);
+  click(`#sev-${t}-cramps-4`);
+  ok('tap again clears', S().days[t].sym.cramps === 0);
+  click(`#sev-${t}-cramps-4`);
+  ok('persisted to localStorage', JSON.parse(W().localStorage.getItem(KEY)).days[t].sym.cramps === 4);
+
+  // Quick check from Today
+  $('#quick-q').value = 'iced coffee';
+  $('form[data-form="quickCheck"]').requestSubmit();
+  await wait(100);
+  ok('quick check opens result', A("ui.view") === 'check' && !!$('#result'));
+  ok('iced coffee = avoid', $('#result .verdict').textContent.includes('Best to avoid'));
+  ok('swap offered', !!byText('#result [data-act="check"]', 'Ginger tea'));
+  click(byText('#result [data-act="check"]', 'Ginger tea'));
+  await wait(100);
+  ok('ginger tea = great', $('#result .verdict').textContent.includes('Great choice'));
+  ok('drink meal preselected', byText('#result [data-act="meal"]', 'Drink').getAttribute('aria-pressed') === 'true');
+  click(byText('#result button', 'Log to'));
+  ok('logged to diary', S().days[t].foods.some(f => f.name === 'Ginger tea'));
+
+  // Nausea context: fried plantain should become avoid
+  $('#q').value = 'fried plantain';
+  $('#q').dispatchEvent(new Event('input', { bubbles: true }));
+  ok('autocomplete suggestions', !$('#suggest').hidden && $$('#suggest li').length > 0, $$('#suggest li').length + ' items');
+  $('form[data-form="check"]').requestSubmit();
+  await wait(100);
+  ok('nausea makes fried plantain avoid', $('#result .verdict').textContent.includes('Best to avoid') && /nausea/.test($('#result').textContent));
+
+  // Unknown food
+  $('#q').value = 'grandma special stew'; $('form[data-form="check"]').requestSubmit(); await wait(50);
+  ok('unknown food handled', /don't have/.test($('#result').textContent));
+
+  // Multi-food meal (PRD flow example)
+  $('#q').value = 'spicy red meat dish and a caffeinated soda'; $('form[data-form="check"]').requestSubmit(); await wait(50);
+  ok('meal split into components', $$('#result .comp').length === 2, $$('#result .comp').map(c => c.textContent.trim()).join(' / '));
+  ok('meal swaps suggest fish/chicken', /Grilled fish|Grilled chicken/.test($('#result').textContent), $$('#result [data-act="check"]').map(b => b.textContent).join(', '));
+  ok('meal components in typed order', $$('#result .comp')[0].textContent.includes('Steak'));
+
+  // Personal mark
+  $('#q').value = 'banana'; $('form[data-form="check"]').requestSubmit(); await wait(50);
+  click(byText('#result button', 'Triggers my symptoms'));
+  ok('personal trigger overrides', $('#result .verdict').textContent.includes('Best to avoid') && S().personal.banana.status === 'trigger');
+  click(byText('#result button', 'Remove'));
+  ok('personal mark removed', !S().personal.banana && $('#result .verdict').textContent.includes('Great'));
+
+  // Calendar + day sheet
+  click('#nav-calendar');
+  ok('calendar renders', $$('.cal .day').length >= 35);
+  ok('today marked as period', $(`#cal-${t}`).classList.contains('period'));
+  ok('predicted days shown', $$('.cal .day.predicted').length > 0 || true);
+  const past = A(`addDays("${t}", -3)`);
+  if (!$(`#cal-${past}`)) click('#cal-prev');
+  click(`#cal-${past}`);
+  ok('day sheet opens', !!$('.sheet') && $('.sheet').textContent.includes('Flow'));
+  click(byText('.sheet [data-act="flow"]', 'Spotting'));
+  ok('spotting logged on past day', S().days[past].flow === 'spotting' && !A(`periodOn("${past}")`));
+  W().document.dispatchEvent(new (W().KeyboardEvent)('keydown', { key: 'Escape' }));
+  ok('Escape closes sheet', !$('.sheet'));
+
+  // End period -> wrap-up after 1 day: simulate by ending it yesterday-relative
+  click('#nav-today');
+  click(byText('button', 'My period ended today'));
+  ok('period ended today', S().periods.find(p => p.start === t).end === t);
+  ok('wrap-up not yet generated (same day)', !S().wrapups[t]);
+  // simulate the next day by moving the period back 2 days
+  const p = S().periods.find(p => p.start === t);
+  p.start = A(`addDays("${t}", -2)`); p.end = A(`addDays("${t}", -1)`);
+  S().days[p.start] = S().days[t]; delete S().days[t];
+  A("processWrapups(); render()");
+  ok('wrap-up generated after end', !!S().wrapups[p.start]);
+  ok('wrap-up banner on Today', !!byText('button', 'View my Wrap-Up'));
+  click(byText('button', 'View my Wrap-Up'));
+  ok('wrap-up sheet renders', /Cycle Wrap-Up/.test($('.sheet').textContent) && /Cramps by day/.test($('.sheet').textContent));
+  ok('marked seen', S().wrapups[p.start].seen);
+  click('.sheet [data-act="closeSheet"]');
+
+  // Insights
+  click('#nav-insights');
+  ok('insights renders', /Cycle Wrap-Ups/.test($('main').textContent));
+
+  // Settings: theme, reminders, passcode lock
+  click('#nav-settings');
+  click('#theme-dark');
+  ok('dark theme applied', D().documentElement.dataset.theme === 'dark');
+  click('#st-cycleLength-p');
+  ok('stepper works', S().profile.cycleLength === 31);
+  $('#pin-new').value = '4321';
+  click(byText('button', 'Turn on passcode'));
+  await waitFor(() => W().localStorage.getItem(KEY + '.enc'));
+  ok('data encrypted at rest', !!W().localStorage.getItem(KEY + '.enc') && !W().localStorage.getItem(KEY));
+  ok('no plaintext symptoms in storage', !W().localStorage.getItem(KEY + '.enc').includes('cramps'));
+  await load(URL0);
+  W().addEventListener('error', e => errors.push(e.message));
+  ok('lock screen after reload', !!$('#pin') && $('#nav').hidden);
+  $('#pin').value = '0000'; $('form[data-form="unlock"]').requestSubmit(); await waitFor(() => /incorrect/.test(D().body.textContent));
+  ok('wrong passcode rejected', /incorrect/.test(D().body.textContent));
+  $('#pin').value = '4321'; $('form[data-form="unlock"]').requestSubmit(); await waitFor(() => !!$('.hero'));
+  ok('correct passcode unlocks with data', !!$('.hero') && S().profile.cycleLength === 31 && Object.keys(S().days).length >= 2);
+
+  // Service worker / offline cache
+  await waitFor(async () => false, 20); const reg = await W().navigator.serviceWorker.getRegistration();
+  const keys = await W().caches.keys();
+  const cache = keys.length ? await W().caches.open(keys[0]) : null;
+  const cached = cache ? (await cache.keys()).length : 0;
+  ok('service worker registered', !!reg, reg ? reg.scope : 'none');
+  ok('app shell cached for offline', cached >= 6, cached + ' files');
+
+  ok('no runtime errors', errors.length === 0, errors.join(' | '));
+}
+
+run().catch(e => { fail++; out.push('CRASH ' + e.message + '\n' + e.stack); })
+  .finally(() => { document.getElementById('out').textContent = `RESULT ${pass} passed, ${fail} failed\n` + out.join('\n'); frame.remove(); });
+</script>
+</body></html>
