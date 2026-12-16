@@ -1239,7 +1239,7 @@ function viewSettings() {
       <button class="btn danger block" data-act="wipe">Delete all data</button>
     </div>
   </section>
-  <section class="card"><h2>About</h2><p class="small" style="margin:0">FlowNourish v1.0 (Phase 1). Food guidance uses general period nutrition rules plus what your own logs show. It is not medical advice. If your pain is severe, your bleeding is very heavy, or your cycle changes suddenly, please see a healthcare provider.</p></section>`;
+  <section class="card"><h2>About</h2><p class="small" style="margin:0">FlowNourish v1.1. Food guidance uses general period nutrition rules plus what your own logs show. It is not medical advice. If your pain is severe, your bleeding is very heavy, or your cycle changes suddenly, please see a healthcare provider.</p></section>`;
 }
 
 function stepper(label, field, value, unit) {
