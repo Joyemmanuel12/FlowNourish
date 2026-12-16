@@ -954,7 +954,8 @@ function defaultMeal(r) {
 function viewCalendar() {
   const [y, mo] = ui.calMonth.split('-').map(Number);
   const first = new Date(y, mo - 1, 1);
-  const startDow = (first.getDay() + 6) % 7;
+  const weekStart = S.profile.weekStart === 0 ? 0 : 1;
+  const startDow = (first.getDay() - weekStart + 7) % 7;
   const gridStart = addDays(toISO(first), -startDow);
   const lastOfMonth = toISO(new Date(y, mo, 0));
   const t = today();
@@ -985,7 +986,7 @@ function viewCalendar() {
     <div class="cal-head"><button class="icon-btn" id="cal-prev" data-act="calPrev" aria-label="Previous month">‹</button>
       <h2 style="margin:0">${first.toLocaleDateString(undefined, { month: 'long', year: 'numeric' })}</h2>
       <button class="icon-btn" id="cal-next" data-act="calNext" aria-label="Next month">›</button></div>
-    <div class="cal">${['M', 'T', 'W', 'T', 'F', 'S', 'S'].map((x, i) => `<div class="dow" aria-hidden="true" title="${['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'][i]}">${x}</div>`).join('')}${cells.join('')}</div>
+    <div class="cal">${[0, 1, 2, 3, 4, 5, 6].map(i => (i + weekStart) % 7).map(d => `<div class="dow" aria-hidden="true" title="${['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'][d]}">${'SMTWTFS'[d]}</div>`).join('')}${cells.join('')}</div>
     <div class="legend"><span><i class="sw period"></i>Period (darker = heavier)</span><span><i class="sw predicted"></i>Predicted</span><span>• Symptoms / food logged</span></div>
     ${ui.calMonth !== t.slice(0, 7) ? `<button class="btn ghost block" style="margin-top:12px" data-act="calToday">Back to today</button>` : ''}
   </section>
@@ -1114,6 +1115,8 @@ function viewSettings() {
       <button class="chip" id="contrast-toggle" data-act="toggleContrast" aria-pressed="${!!p.highContrast}">${p.highContrast ? 'On' : 'Off'}</button></div>
     ${navigator.vibrate ? `<div class="row between" style="margin-top:12px"><span>Vibrate on tap</span>
       <button class="chip" id="haptics-toggle" data-act="toggleHaptics" aria-pressed="${p.haptics !== false}">${p.haptics !== false ? 'On' : 'Off'}</button></div>` : ''}
+    <h3>Week starts on</h3>
+    <div class="chips" role="group" aria-label="Week starts on">${[[1, 'Monday'], [0, 'Sunday']].map(([v, l]) => `<button class="chip" id="week-${v}" data-act="weekStart" data-v="${v}" aria-pressed="${(p.weekStart === 0 ? 0 : 1) === v}">${l}</button>`).join('')}</div>
     <h3>Text size</h3>
     <div class="chips" role="group" aria-label="Text size">${[['normal', 'Normal'], ['large', 'Large'], ['xl', 'Extra large']].map(([v, l]) => `<button class="chip" id="text-${v}" data-act="textSize" data-v="${v}" aria-pressed="${(p.textSize || 'normal') === v}">${l}</button>`).join('')}</div>
   </section>
@@ -1681,6 +1684,7 @@ const ACT = {
     window.print();
   },
   dismissReminder() { ui.reminderBanner = false; render(); },
+  weekStart(el) { S.profile.weekStart = Number(el.dataset.v); save(); render(); },
   toggleHaptics() { S.profile.haptics = S.profile.haptics === false; save(); render(); },
   toggleContrast() { S.profile.highContrast = !S.profile.highContrast; save(); render(); },
   textSize(el) { S.profile.textSize = el.dataset.v; save(); render(); },
