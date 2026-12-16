@@ -1,0 +1,14 @@
+{
+  "name": "FlowNourish",
+  "short_name": "FlowNourish",
+  "description": "Menstrual cycle symptom and nutrition companion",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#fbf7f8",
+  "theme_color": "#8a1538",
+  "icons": [
+    { "src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }
+  ]
+}
