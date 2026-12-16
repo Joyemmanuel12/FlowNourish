@@ -1130,7 +1130,10 @@ function viewSettings() {
   <section class="card"><h2>Privacy</h2>
     <p class="small" style="margin-top:0">Your data is stored only on this device. Nothing is uploaded, shared or sold, and you don't need an account.</p>
     ${canEncrypt ? (cryptoKey
-      ? `<p class="small"><strong>Passcode lock is on.</strong> Your data is encrypted on this device.</p><button class="btn danger" data-act="removePin">Turn off passcode</button>`
+      ? `<p class="small"><strong>Passcode lock is on.</strong> Your data is encrypted on this device.</p>
+         <div class="row"><button class="btn danger" data-act="removePin">Turn off passcode</button></div>
+         <label class="field" style="margin-top:12px">New passcode<input type="password" id="pin-change" autocomplete="new-password" minlength="4" placeholder="At least 4 characters"></label>
+         <button class="btn ghost" style="margin-top:10px" data-act="changePin">Change passcode</button>`
       : `<label class="field">Set a passcode to encrypt your data<input type="password" id="pin-new" inputmode="numeric" autocomplete="new-password" minlength="4" placeholder="At least 4 characters"></label>
          <button class="btn secondary" style="margin-top:10px" data-act="setPin">Turn on passcode lock</button>
          <p class="small muted">If you forget your passcode, your data can't be recovered.</p>`) : ''}
@@ -1688,6 +1691,14 @@ const ACT = {
     cryptoKey = await deriveKey(pin, cryptoSalt);
     save(); render();
     toast('Passcode lock is on.');
+  },
+  async changePin() {
+    const pin = (document.getElementById('pin-change') || {}).value || '';
+    if (pin.length < 4) { toast('Use at least 4 characters.'); return; }
+    cryptoSalt = crypto.getRandomValues(new Uint8Array(16));
+    cryptoKey = await deriveKey(pin, cryptoSalt);
+    save(); render();
+    toast('Passcode changed.');
   },
   removePin() {
     if (!confirm('Turn off the passcode? Your data will be stored unencrypted on this device.')) return;
