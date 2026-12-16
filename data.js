@@ -199,6 +199,17 @@ const FOODS = [
   { n: 'Shawarma', a: ['gyro', 'doner kebab'], t: 'redmeat sodium satfat refined', r: 'Middle Eastern' },
   { n: 'Tabbouleh', a: ['fattoush'], t: 'hydrating antiinf fiber iron', r: 'Middle Eastern' },
   { n: 'Shakshuka', a: [], t: 'protein antiinf warm iron', r: 'North African / Middle Eastern' },
+
+  // More West African dishes
+  { n: 'Banga soup', a: ['palm nut soup', 'abenkwan'], t: 'protein warm satfat', r: 'West African' },
+  { n: 'Bitterleaf soup', a: ['ofe onugbu', 'onugbu soup'], t: 'iron protein warm satfat', r: 'Nigerian' },
+  { n: 'Kontomire stew', a: ['palava sauce', 'kontomire'], t: 'iron mag warm satfat', r: 'Ghanaian' },
+  { n: 'Waakye', a: [], t: 'protein fiber iron', r: 'Ghanaian' },
+  { n: 'Yam porridge', a: ['asaro', 'yam pottage'], t: 'potassium fiber warm', r: 'Nigerian' },
+  { n: 'Chin chin', a: [], t: 'sugar fried refined', r: 'West African' },
+  { n: 'Garden egg', a: ['african eggplant', 'eggplant', 'aubergine'], t: 'fiber hydrating', r: 'West African' },
+  { n: 'Tiger nut drink', a: ['kunu', 'kunun aya', 'horchata de chufa'], t: 'fiber mag natsugar', r: 'West African' },
+  { n: 'Ewedu soup', a: ['ewedu', 'jute leaf soup', 'molokhia'], t: 'iron fiber warm', r: 'Nigerian / Egyptian' },
 ];
 
 // Words that change how a dish is judged, wherever they appear in a search.
