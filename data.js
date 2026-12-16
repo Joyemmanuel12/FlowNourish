@@ -241,6 +241,17 @@ const FOODS = [
   { n: 'Fresh spring rolls', a: ['summer rolls', 'goi cuon', 'rice paper rolls'], t: 'hydrating fiber lean', r: 'Vietnamese' },
   { n: 'Green papaya salad', a: ['som tam', 'papaya salad'], t: 'spicy hydrating antiinf fiber', r: 'Thai / Lao' },
   { n: 'Barley tea', a: ['boricha', 'mugicha'], t: 'warm hydrating debloat', r: 'Korean / Japanese' },
+
+  // Latin American dishes
+  { n: 'Pozole', a: ['posole'], t: 'warm protein spicy sodium', r: 'Mexican' },
+  { n: 'Ceviche', a: [], t: 'lean omega3 hydrating antiinf', r: 'Peruvian / Latin American' },
+  { n: 'Empanadas', a: ['empanada', 'pastelitos'], t: 'fried refined satfat', r: 'Latin American' },
+  { n: 'Horchata', a: ['rice milk drink'], t: 'sugar', r: 'Mexican' },
+  { n: 'Yerba mate', a: ['mate', 'chimarrao'], t: 'caffeine antiinf warm', r: 'South American' },
+  { n: 'Black bean soup', a: ['sopa de frijoles', 'frijoles'], t: 'iron mag fiber protein warm', r: 'Latin American' },
+  { n: 'Chilaquiles', a: [], t: 'fried spicy refined', r: 'Mexican' },
+  { n: 'Elote', a: ['mexican street corn', 'esquites'], t: 'sodium satfat dairy', r: 'Mexican' },
+  { n: 'Agua fresca', a: ['aguas frescas'], t: 'natsugar hydrating', r: 'Mexican' },
 ];
 
 // Words that change how a dish is judged, wherever they appear in a search.
