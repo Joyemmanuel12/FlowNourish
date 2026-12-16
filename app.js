@@ -859,6 +859,15 @@ function resultCard(r, date) {
   </section>`;
 }
 
+function addToDiary(r, date, meal, photo = null) {
+  const entry = {
+    id: uid(), name: r.title, names: r.components.length ? r.components.map(c => c.name) : [r.title],
+    keys: r.keys, verdict: r.verdict, tags: r.tags, meal, time: new Date().toISOString(), photo,
+  };
+  getDay(date, true).foods.push(entry);
+  return entry;
+}
+
 function defaultMeal(r) {
   const drinkish = r.components.length && r.components.every(c => c.tags.includes('hydrating') || c.tags.includes('alcohol') || c.tags.includes('caffeine') || c.tags.includes('lowcaffeine'));
   if (drinkish) return 'Drink';
@@ -1443,12 +1452,7 @@ const ACT = {
     const r = ui.check.result;
     if (!r) return;
     const date = ui.check.date || today();
-    const d = getDay(date, true);
-    d.foods.push({
-      id: uid(), name: r.title, names: r.components.length ? r.components.map(c => c.name) : [r.title],
-      keys: r.keys, verdict: r.verdict, tags: r.tags, meal: ui.check.meal || defaultMeal(r),
-      time: new Date().toISOString(), photo: ui.check.thumb || null,
-    });
+    addToDiary(r, date, ui.check.meal || defaultMeal(r), ui.check.thumb || null);
     ui.check = { query: '', result: null, date: null, photo: null, meal: null };
     if (date !== today()) { ui.view = 'calendar'; ui.sheet = { type: 'day', iso: date }; }
     save(); render();
