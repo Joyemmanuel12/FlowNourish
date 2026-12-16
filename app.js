@@ -1130,7 +1130,7 @@ function viewSettings() {
   <section class="card"><h2>Privacy</h2>
     <p class="small" style="margin-top:0">Your data is stored only on this device. Nothing is uploaded, shared or sold, and you don't need an account.</p>
     ${canEncrypt ? (cryptoKey
-      ? `<p class="small"><strong>Passcode lock is on.</strong> Your data is encrypted on this device.</p>
+      ? `<p class="small"><strong>Passcode lock is on.</strong> Your data is encrypted on this device and locks again after 5 minutes away.</p>
          <div class="row"><button class="btn secondary" data-act="lockNow">Lock now</button><button class="btn danger" data-act="removePin">Turn off passcode</button></div>
          <label class="field" style="margin-top:12px">New passcode<input type="password" id="pin-change" autocomplete="new-password" minlength="4" placeholder="At least 4 characters"></label>
          <button class="btn ghost" style="margin-top:10px" data-act="changePin">Change passcode</button>`
@@ -1877,6 +1877,12 @@ setInterval(() => {
   if (today() !== lastDay) { lastDay = today(); processWrapups(); if (!ui.sheet) render(); }
   checkReminder();
 }, 60000);
+// With a passcode, lock again after 5 minutes in the background.
+let hiddenAt = 0;
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState === 'hidden') hiddenAt = Date.now();
+  else if (cryptoKey && hiddenAt && Date.now() - hiddenAt > 5 * 60 * 1000) lockApp();
+});
 window.addEventListener('online', () => { if (!ui.locked) render(); });
 window.addEventListener('offline', () => { if (!ui.locked) render(); });
 document.addEventListener('visibilitychange', () => {
