@@ -115,6 +115,8 @@ function parseQuery(text) {
   if (!q) return null;
   const exact = FOOD_BY_TERM.get(q) || FOOD_BY_TERM.get(singular(q));
   if (exact) return { foods: [exact], mods: [] };
+  const fixed = typoFix(q);
+  if (fixed) return { foods: [fixed], mods: [], corrected: true };
 
   let rest = ` ${q} `;
   const found = []; // { food, pos } so components keep the order they were typed in
@@ -152,6 +154,45 @@ function parseQuery(text) {
   let removed = false;
   Object.entries(REMOVERS).forEach(([word, tags]) => { if (attach(removeFor, word, tags)) removed = true; });
   return { foods, mods, modsFor, removeFor, changed: mods.length > 0 || removed };
+}
+
+function editDistance(a, b) {
+  if (Math.abs(a.length - b.length) > 2) return 9;
+  let prev = Array.from({ length: b.length + 1 }, (_, j) => j);
+  for (let i = 1; i <= a.length; i++) {
+    const cur = [i];
+    for (let j = 1; j <= b.length; j++) {
+      cur[j] = Math.min(prev[j] + 1, cur[j - 1] + 1, prev[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+    }
+    prev = cur;
+  }
+  return prev[b.length];
+}
+
+// Foods whose name is a small typo away from what was typed ("bananna", "gnger tea").
+function closeMatches(text, limit = 4) {
+  const q = norm(text);
+  if (q.length < 3) return [];
+  const words = q.split(' ').filter(w => w.length >= 4);
+  const best = new Map();
+  for (const { term, food } of TERMS) {
+    let d = editDistance(q, term);
+    if (!term.includes(' ')) words.forEach(w => { d = Math.min(d, editDistance(w, term)); });
+    const allowed = term.length >= 7 ? 2 : 1;
+    if (d > 0 && d <= allowed && (!best.has(food) || best.get(food) > d)) best.set(food, d);
+  }
+  return [...best.entries()].sort((a, b) => a[1] - b[1]).map(([f]) => f).slice(0, limit);
+}
+
+// The whole search is one small typo away from a single food: use that food.
+function typoFix(q) {
+  let best = null, bestD = 9;
+  for (const { term, food } of TERMS) {
+    if (term.length < 5) continue;
+    const d = editDistance(q, term);
+    if (d > 0 && d <= (term.length >= 7 ? 2 : 1) && d < bestD) { best = food; bestD = d; }
+  }
+  return best;
 }
 
 function suggestions(text, limit = 6) {
@@ -239,7 +280,7 @@ function analyze(text, iso = today()) {
       result.verdict = 'moderate';
       result.keys = [norm(text)];
       result.tags = [];
-      result.suggest = suggestions(text.split(/\s+/)[0] || text, 4);
+      result.suggest = [...new Set([...closeMatches(text), ...suggestions(text.split(/\s+/)[0] || text, 4)])].slice(0, 4);
       applyPersonal(result, [{ key: norm(text), name: result.title, tags: [] }]);
       return result;
     }
@@ -260,6 +301,7 @@ function analyze(text, iso = today()) {
   result.verdict = result.components.map(c => c.verdict).reduce(worse);
   result.title = foods.length === 1 && result.components[0].name === foods[0].n ? foods[0].n : capital(text.trim());
   result.keys = result.components.map(c => c.key);
+  if (parsed.corrected) result.corrected = text.trim();
   result.tags = [...new Set(result.components.flatMap(c => c.tags))];
   const uniq = a => [...new Set(a)];
   result.good = uniq(result.components.flatMap(c => c.good));
@@ -732,8 +774,9 @@ function resultCard(r, date) {
   const meal = ui.check.meal || defaultMeal(r);
   return `<section class="card result ${r.verdict}" id="result" aria-live="polite" tabindex="-1">
     <div class="result-head"><div><h2>${esc(r.title)}</h2>${single && single.region ? `<div class="muted small">${esc(single.region)}</div>` : ''}</div>${verdictBadge(r.verdict)}</div>
+    ${r.corrected ? `<p class="small muted" style="margin:8px 0 0">Showing results for ${esc(r.title)}. You searched â€œ${esc(r.corrected)}â€.</p>` : ''}
     ${r.unknown ? `<p class="note" style="margin-top:12px">We don't have “${esc(r.query)}” in our food list yet. Try a simpler name, such as “rice” or “chicken soup”, or log it anyway to track how it affects you.</p>
-      ${r.suggest && r.suggest.length ? `<div class="chips">${r.suggest.map(f => `<button class="chip sm" data-act="check" data-q="${esc(f.n)}">${esc(f.n)}</button>`).join('')}</div>` : ''}` : ''}
+      ${r.suggest && r.suggest.length ? `<p class="small muted" style="margin:10px 0 6px">Did you mean</p><div class="chips">${r.suggest.map(f => `<button class="chip sm" data-act="check" data-q="${esc(f.n)}">${esc(f.n)}</button>`).join('')}</div>` : ''}` : ''}
     ${multi ? `<div class="components">${r.components.map(c => `<div class="comp"><span>${esc(c.name)}</span>${verdictBadge(c.verdict)}</div>`).join('')}</div>` : ''}
     ${reasons ? `<ul class="reasons">${reasons}</ul>` : ''}
     ${r.context.map(t => `<p class="note" style="margin:10px 0 0"><strong>Right now:</strong> ${esc(t)}</p>`).join('')}
