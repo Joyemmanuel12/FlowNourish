@@ -1,0 +1,15 @@
+# OS clutter
+Thumbs.db
+Desktop.ini
+.DS_Store
+
+# Editor folders
+.vscode/
+.idea/
+
+# Temporary test pages and browser profiles
+__*.html
+tests/.profile*/
+
+# Local backups exported from the app
+flownourish-backup-*.json
