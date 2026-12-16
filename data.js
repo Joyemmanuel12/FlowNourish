@@ -210,6 +210,15 @@ const FOODS = [
   { n: 'Garden egg', a: ['african eggplant', 'eggplant', 'aubergine'], t: 'fiber hydrating', r: 'West African' },
   { n: 'Tiger nut drink', a: ['kunu', 'kunun aya', 'horchata de chufa'], t: 'fiber mag natsugar', r: 'West African' },
   { n: 'Ewedu soup', a: ['ewedu', 'jute leaf soup', 'molokhia'], t: 'iron fiber warm', r: 'Nigerian / Egyptian' },
+
+  // Caribbean dishes
+  { n: 'Curry goat', a: ['curried goat', 'curry mutton'], t: 'redmeat spicy satfat protein', r: 'Caribbean' },
+  { n: 'Doubles', a: [], t: 'fried refined spicy protein', r: 'Trinidadian' },
+  { n: 'Festival', a: ['festival dumpling', 'johnny cakes', 'fried dumplings'], t: 'fried sugar refined', r: 'Jamaican' },
+  { n: 'Cornmeal porridge', a: ['cornmeal pap', 'polenta porridge'], t: 'warm fiber natsugar', r: 'Caribbean' },
+  { n: 'Oxtail stew', a: ['oxtail', 'stew beef'], t: 'redmeat satfat sodium protein', r: 'Caribbean' },
+  { n: 'Steamed fish', a: ['escovitch fish', 'steamed snapper'], t: 'omega3 lean protein warm', r: 'Caribbean' },
+  { n: 'Breadfruit', a: ['roasted breadfruit', 'ulu'], t: 'potassium fiber', r: 'Caribbean / Pacific' },
 ];
 
 // Words that change how a dish is judged, wherever they appear in a search.
