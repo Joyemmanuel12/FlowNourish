@@ -85,6 +85,7 @@ main:focus { outline: none; }
 }
 .topbar h1 { font-size: 20px; margin: 0; }
 .topbar .sub { color: var(--text-2); font-size: 14px; }
+.offline-pill { display: inline-block; padding: 2px 8px; margin-right: 6px; border-radius: 999px; background: var(--mod-bg); color: var(--mod); font-size: 12px; font-weight: 800; }
 .logo { display: flex; align-items: center; gap: 8px; font-weight: 800; color: var(--brand); }
 .logo svg { width: 28px; height: 28px; }
 

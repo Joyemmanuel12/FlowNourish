@@ -1311,7 +1311,7 @@ function render() {
   const [title, fn] = VIEWS[ui.view] || VIEWS.today;
   document.title = `${title} · FlowNourish`;
   if (location.hash.slice(1) !== ui.view) history.replaceState(history.state, '', '#' + ui.view);
-  app.innerHTML = `<header class="topbar"><div class="logo">${ICONS.logo}<span>FlowNourish</span></div><span class="sub">${title}</span></header><main id="main" tabindex="-1">${fn()}</main>`;
+  app.innerHTML = `<header class="topbar"><div class="logo">${ICONS.logo}<span>FlowNourish</span></div><span class="sub">${navigator.onLine === false ? '<span class="offline-pill" title="Everything still works offline">Offline</span> ' : ''}${title}</span></header><main id="main" tabindex="-1">${fn()}</main>`;
   const unseen = Object.values(S.wrapups).some(w => !w.seen);
   nav.hidden = false;
   nav.innerHTML = `<ul>${NAV.map(([v, l]) => `<li><button id="nav-${v}" data-act="nav" data-v="${v}" class="${v === 'check' ? 'scan-tab' : ''}" ${ui.view === v ? 'aria-current="page"' : ''}>
@@ -1837,6 +1837,8 @@ setInterval(() => {
   if (today() !== lastDay) { lastDay = today(); processWrapups(); if (!ui.sheet) render(); }
   checkReminder();
 }, 60000);
+window.addEventListener('online', () => { if (!ui.locked) render(); });
+window.addEventListener('offline', () => { if (!ui.locked) render(); });
 document.addEventListener('visibilitychange', () => {
   if (document.visibilityState === 'visible' && !ui.locked && today() !== lastDay) { lastDay = today(); processWrapups(); render(); }
 });
