@@ -290,6 +290,16 @@ const FOODS = [
   { n: 'Chia pudding', a: ['chia seed pudding'], t: 'omega3 mag fiber' },
   { n: 'Muesli', a: ['bircher muesli'], t: 'mag fiber iron' },
   { n: 'Waffles', a: ['waffle'], t: 'refined sugar satfat' },
+
+  // More fruit, vegetables and snacks
+  { n: 'Trail mix', a: ['nuts and raisins'], t: 'mag iron natsugar' },
+  { n: 'Rice cakes', a: ['rice cake', 'rice crackers'], t: 'refined' },
+  { n: 'Beetroot', a: ['beets', 'beet', 'beet juice'], t: 'iron antiinf fiber' },
+  { n: 'Kiwi', a: ['kiwifruit'], t: 'antiinf fiber hydrating' },
+  { n: 'Grapes', a: ['grape', 'raisins'], t: 'hydrating natsugar' },
+  { n: 'Carrots', a: ['carrot', 'carrot sticks'], t: 'fiber antiinf hydrating' },
+  { n: 'Tomatoes', a: ['tomato', 'cherry tomatoes'], t: 'antiinf hydrating potassium' },
+  { n: 'Mushrooms', a: ['mushroom'], t: 'b6 fiber' },
 ];
 
 // Words that change how a dish is judged, wherever they appear in a search.
